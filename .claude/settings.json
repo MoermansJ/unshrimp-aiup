@@ -3,7 +3,15 @@
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "node .claude/scripts/aiup-status/aiup-status.mjs" }
+          { "type": "command", "command": "node .claude/hooks/aiup-status/aiup-status.mjs" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write, Edit",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/ast-grep-scan/ast-grep-scan.mjs" }
         ]
       }
     ]

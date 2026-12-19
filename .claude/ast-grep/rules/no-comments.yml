@@ -1,0 +1,6 @@
+id: no-comments
+language: TypeScript
+severity: error
+rule:
+  kind: comment
+message: No comments in generated code.
