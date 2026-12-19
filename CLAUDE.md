@@ -7,4 +7,5 @@ Every feature follows the AIUP routine. Each feature has its own folder docs/<fe
 - Park doubts under Open questions as `- [ ]` checkboxes instead of guessing. Mark answered ones `- [x]` with the answer.
 - Set finished only when the code exists and the scenarios pass.
 - Before starting a feature's implementation step (once all three documents are approved), propose a branch name off main and wait for the reviewer's go-ahead before creating it. Never implement directly on main or master, and never create or switch branches without that confirmation first.
+- Write commit messages with a semantic/conventional prefix (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`) describing the kind of change.
 - If the hook line is missing, read the status of the three documents yourself before continuing.
