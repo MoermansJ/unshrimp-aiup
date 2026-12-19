@@ -45,8 +45,8 @@ Rationale: the source design explicitly defers "permission dialogs" to after the
 
 ### C-004 Server is the only part that talks to Claude
 
-A small Node and TypeScript server is the only component that communicates with Claude, using the Agent SDK directly rather than spawning the Claude CLI process. The page talks only to this server, over a websocket, sending prompts and receiving streamed events back.
-Rationale: agreed architecture — avoids shelling out to a CLI process and parsing its terminal output.
+A small Node and TypeScript server is the only component that communicates with Claude, using the Agent SDK. The page talks only to this server, over a websocket, sending prompts and receiving streamed events back.
+Rationale: agreed architecture — avoids parsing the interactive CLI's terminal output directly. Clarified during implementation: the Agent SDK itself bundles and spawns its own native Claude Code binary as a subprocess per call — it is not a pure HTTP API client — but it talks to that subprocess over a structured JSON protocol, never by parsing terminal/ANSI text, which is the actual thing this constraint guards against. The SDK remains the right choice; see Open questions.
 
 ### C-005 Auto-deny any tool call that needs approval
 
@@ -57,7 +57,7 @@ Rationale: approval UI is explicitly out of scope for this POC (C-003); a real a
 
 - **Wrapper**: the combination of the Node/TypeScript server and the page it serves, together replacing direct use of the Claude CLI for this proof of concept.
 - **Newest-first**: the newest exchange renders closest to the input, with older exchanges pushed down — the opposite of a normal chat log or terminal scrollback.
-- **Agent SDK**: the library the server uses to talk to Claude directly, as opposed to spawning and parsing the output of the `claude` CLI binary.
+- **Agent SDK**: the library the server uses to talk to Claude, as opposed to parsing the terminal output of an interactively-run `claude` CLI session. It bundles and spawns its own native Claude Code binary as a subprocess per call, communicating with it over a structured JSON protocol rather than terminal text.
 - **Approval prompt**: a pause where Claude asks for permission before taking an action (e.g. running a command); out of scope for this feature per C-003.
 
 ## Open questions
@@ -65,3 +65,4 @@ Rationale: approval UI is explicitly out of scope for this POC (C-003); a real a
 - [x] How should approval/permission prompts look in the page, once handling them is in scope for a later feature? Answer: deferred — out of scope for this feature, to be designed when that later feature starts.
 - [x] Is a spawned CLI process needed as a fallback to the Agent SDK for anything the SDK itself can't cover? Answer: not for this feature's scope. The Agent SDK's streaming query API fully covers "send a prompt, stream back a plain text reply" (FR-001–FR-003); it has no gap here to fall back around. The known places a CLI fallback could matter later — interactive OAuth login/credential setup, or CLI-only slash commands/conveniences not exposed by the SDK — don't apply to this feature and aren't decided now; revisit only if a later feature actually needs one of them.
 - [x] If a prompt sent during this feature's own demo happens to trigger a tool call that needs approval (before any approval UI exists), what should the server do — block waiting indefinitely, error out visibly, or auto-deny? Answer: auto-deny, visibly (see C-005). Real approval handling is built in a later feature, not simulated here.
+- [x] Does "using the Agent SDK directly rather than spawning the Claude CLI process" rule out the Agent SDK, now that implementation confirmed it bundles and spawns its own native binary subprocess per call? Answer: no. The subprocess communicates over a structured JSON protocol, not by parsing interactive terminal output, which is what C-004 actually guards against (see revised C-004). No architecture change needed; C-004's wording was corrected for precision instead.

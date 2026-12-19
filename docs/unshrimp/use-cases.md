@@ -39,7 +39,7 @@ FR-001, FR-002, FR-003
 ### Alternative flows
 
 - 2a. The input is empty when Enter is pressed: nothing is sent, no exchange is inserted, and the input stays focused.
-- 6a. The prompt causes Claude to attempt a tool call that needs approval: the server auto-denies it instead of forwarding the prompt for a normal reply, and the page renders the exchange as a denial (step 7 does not stream reply text).
+- 6a. The prompt causes Claude to attempt a tool call that needs approval: the instant the server's approval callback denies it, the server stops forwarding anything further for that exchange, and the page renders it as a denial (step 7 does not stream reply text, since the demo's tool-call prompts trigger the tool call as Claude's first action, before any reply text).
 
 ### Postconditions
 
@@ -50,6 +50,8 @@ FR-001, FR-002, FR-003
 
 - BR-001: A new exchange is always inserted directly beneath the input, and every existing exchange moves down to make room — never the other way around. Rationale: FR-002, the literal inversion this wrapper exists to provide.
 - BR-002: While a reply streams, each incoming chunk updates only the newest exchange; no earlier exchange re-renders or moves while a reply is in progress. Rationale: FR-003 — streaming must never be mistaken for a jump back to an older exchange.
-- BR-003: A tool call that needs approval is auto-denied by the server and shown in the page as a denial, never left waiting and never dropped silently. Rationale: C-003 and C-005 — no approval UI exists yet, but the demo must neither hang nor fail invisibly.
+- BR-003: A tool call that needs approval is auto-denied by the server the instant the denial decision is made, and the server stops forwarding anything further for that exchange; the page shows it as a denial, never left waiting and never dropped silently. Rationale: C-003 and C-005 — no approval UI exists yet, but the demo must neither hang nor fail invisibly. Clarified during implementation: the Agent SDK does not stop Claude's turn on denial by itself — only a turn-ending result event reports a denial authoritatively — so this rule relies on the server reacting the instant its own approval callback decides to deny, not on waiting for that turn-ending event. Any reply text Claude generated before attempting the denied tool call (not exercised by this feature's scenarios) is already shown and is not retroactively hidden; handling that properly is deferred along with real approval handling (C-003).
 
 ## Open questions
+
+- [x] Does the Agent SDK's tool-call denial stop Claude's turn immediately, the way BR-003 assumed? Answer: no — confirmed during implementation that Claude's turn continues after a denial, with only a turn-ending result event authoritatively reporting it. This feature's server instead reacts to its own denial decision the instant it is made, rather than waiting for that event (see revised BR-003 and alternative flow 6a).
