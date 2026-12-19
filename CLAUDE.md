@@ -6,4 +6,5 @@ Every feature follows the AIUP routine. Each feature has its own folder docs/<fe
 - Requirements carry FR, NFR and C IDs. Use cases cite requirements by FR ID and hold the business rules (BR-001). Test scenarios cite the use case they cover and the business rule they prove.
 - Park doubts under Open questions as `- [ ]` checkboxes instead of guessing. Mark answered ones `- [x]` with the answer.
 - Set finished only when the code exists and the scenarios pass.
+- Before starting a feature's implementation step (once all three documents are approved), propose a branch name off main and wait for the reviewer's go-ahead before creating it. Never implement directly on main or master, and never create or switch branches without that confirmation first.
 - If the hook line is missing, read the status of the three documents yourself before continuing.
