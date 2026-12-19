@@ -3,6 +3,7 @@ Every feature follows the AIUP routine. Each feature has its own folder docs/<fe
 - Create each document from the template in .claude/skills/aiup-feature/templates/. Never rename, remove or reorder its headings.
 - Each document has front matter with `status: draft | approved | finished`.
 - Only the reviewer sets approved. Never approve your own work. When a document is draft, stop and ask for review.
+- When a document's status turns approved, commit it right away with a semantic commit message (e.g. `docs: approve <feature> <document>`) instead of leaving it uncommitted.
 - Requirements carry FR, NFR and C IDs. Use cases cite requirements by FR ID and hold the business rules (BR-001). Test scenarios cite the use case they cover and the business rule they prove.
 - Park doubts under Open questions as `- [ ]` checkboxes instead of guessing. Mark answered ones `- [x]` with the answer.
 - Set finished only when the code exists and the scenarios pass.
