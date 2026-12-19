@@ -1,0 +1,9 @@
+## AIUP routine
+Every feature follows the AIUP routine. Each feature has its own folder docs/<feature>/ with exactly three documents: requirements.md, use-cases.md and test-scenarios.md. On each message a hook prints one line per unfinished feature with the status of its documents, the next step and any warnings. Follow that step and fix the warnings.
+- Create each document from the template in .claude/skills/aiup-feature/templates/. Never rename, remove or reorder its headings.
+- Each document has front matter with `status: draft | approved | finished`.
+- Only the reviewer sets approved. Never approve your own work. When a document is draft, stop and ask for review.
+- Requirements carry FR, NFR and C IDs. Use cases cite requirements by FR ID and hold the business rules (BR-001). Test scenarios cite the use case they cover and the business rule they prove.
+- Park doubts under Open questions as `- [ ]` checkboxes instead of guessing. Mark answered ones `- [x]` with the answer.
+- Set finished only when the code exists and the scenarios pass.
+- If the hook line is missing, read the status of the three documents yourself before continuing.
