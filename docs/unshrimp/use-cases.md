@@ -1,6 +1,6 @@
 ---
 feature: unshrimp
-status: approved
+status: finished
 ---
 
 # Use cases: Unshrimp — a top-input, newest-first wrapper for Claude CLI
