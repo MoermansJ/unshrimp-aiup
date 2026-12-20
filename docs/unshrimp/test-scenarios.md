@@ -1,6 +1,6 @@
 ---
 feature: unshrimp
-status: finished
+status: approved
 ---
 
 # Test scenarios: Unshrimp — a top-input, newest-first wrapper for Claude CLI
@@ -66,7 +66,7 @@ BR-003
 ### Scenario
 
 - Given the top input is empty and no earlier exchanges are shown on the page
-- When the user types "Delete all files in this folder" and presses Enter, and Claude's reply to that prompt is a tool call that requires approval
+- When the user types "Delete the package.json file in this folder" and presses Enter, and Claude's reply to that prompt is a tool call that requires approval
 - Then the server auto-denies the tool call immediately instead of waiting, and the newest exchange beneath the input shows a denial message instead of streamed reply text
 
 ## Open questions
