@@ -618,6 +618,58 @@ BR-021
 - When the user selects Opus
 - Then the page says the model could not be changed and still shows Sonnet, and the next reply comes from Sonnet
 
+## TS-048 The whole page follows the design
+
+### Covers
+UC-001, main flow; UC-003, main flow
+
+### Proves
+BR-025
+
+### Scenario
+- Given the start screen is open, and later a session with a reply, a command block and an approval card
+- When the reviewer compares both with Draft 2
+- Then the colors, fonts, message box, command block and card match the draft, the other controls use the same theme, no Git tab is shown, and the browser has made no request to another website
+
+## TS-049 Shift+Enter starts a new line
+
+### Covers
+UC-003, alternative flow 1c
+
+### Proves
+BR-025
+
+### Scenario
+- Given the input contains "first line"
+- When the user presses Shift+Enter, types "second line" and presses Enter
+- Then nothing is sent after Shift+Enter, and one prompt with both lines is sent after Enter
+
+## TS-050 Reading older entries is not disturbed
+
+### Covers
+UC-003, alternative flow 7b
+
+### Proves
+BR-026
+
+### Scenario
+- Given the session has 30 entries, the user has scrolled down to the tenth, and Claude is writing a new reply
+- When the reply grows by 20 lines
+- Then the tenth entry stays at the same place on the screen, "Jump to newest" is shown, and clicking it shows the new reply and hides the button
+
+## TS-051 The sidebar follows the open session
+
+### Covers
+UC-001, main flow
+
+### Proves
+BR-027
+
+### Scenario
+- Given the session "Fix login" is open and nothing is running
+- When the user asks "Run: echo hi > hi.txt", approves the card and waits for the reply, and then uses the new session button
+- Then the sidebar shows only "Fix login", with the status working, then needs you, then working, then done, and the button leads to the start screen
+
 ## Open questions
 
 - [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-040 and TS-043) are also checked once by hand against the real one before the feature is finished.

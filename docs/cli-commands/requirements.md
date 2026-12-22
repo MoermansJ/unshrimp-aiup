@@ -75,6 +75,14 @@ Rationale: the CLI offers this with Ctrl+B. Without it, such a command would hol
 As a user, I want the page to follow my Claude settings for the model and effort until I choose something else, and then to remember my choice for every session and project, so that I do not have to set it each time. "Use Claude default" clears the remembered choice.
 Rationale: requested by the reviewer. The choice is kept in a settings file of the app itself (see C-010).
 
+### FR-018 Look of the design drafts
+As a user, I want the whole page to look like Draft 2 of the design, so that the new parts and the existing ones form one whole. This includes its colors and fonts, the labeled message box in which Shift+Enter starts a new line, and the "Jump to newest" button.
+Rationale: requested by the reviewer. Parts the drafts do not show, such as the start screen and the mode, model and effort controls, follow the same theme. The fonts come with the app, so opening the page makes no request to another website.
+
+### FR-019 Sidebar with the open session
+As a user, I want a sidebar that shows the open session with its title and status, and a button for a new session, so that I can always see what is going on and get to the start screen. The status shows whether Claude is working, waits for my approval, is done or had an error.
+Rationale: the sidebar is a defining part of the design drafts. For now it holds one session (C-007).
+
 ## Non-functional requirements
 
 ### NFR-001 Live output
@@ -108,7 +116,7 @@ Claude is still reached only through the Agent SDK. The shell for typed commands
 Rationale: the SDK already supports approvals and mode switching, so replacing it would mean rebuilding both.
 
 ### C-007 One open session at a time
-One session is open at a time, and all sessions belong to the project folder. The sessions sidebar with several live sessions, multiple-choice questions from Claude and the Git view are out of scope. Until then Claude asks its questions as plain text.
+One session is open at a time, and all sessions belong to the project folder. Several live sessions in the sidebar, multiple-choice questions from Claude and the Git view are out of scope. Until then Claude asks its questions as plain text.
 Rationale: each is planned as a later feature. Choosing an earlier session (FR-009) does not need sessions running side by side.
 
 ### C-008 No interactive programs
@@ -156,3 +164,4 @@ Rationale: the app has to stand in for a CLI session, so the least surprising be
 - [x] Does this feature need to stand in for a normal Claude CLI session? Answer: for most everyday work, yes. That adds project setup, stopping Claude, queued input, and model and effort switches (FR-004, FR-012 to FR-015).
 - [x] Which model and effort does a session start with? Answer: those from the Claude settings, until the user switches. The app then remembers the choice in its own file and leaves the Claude settings alone (FR-017, C-010).
 - [x] How can a dev server keep running if later input waits for it? Answer: as in the CLI, by moving it to the background (FR-016).
+- [x] Is the look of the design drafts part of this feature? Answer: yes, for the whole page (FR-018), with a sidebar that shows the open session (FR-019). Several live sessions and the Git view stay out of scope (C-007). The restyle is built first, so that it can be reviewed in the browser before the rest.

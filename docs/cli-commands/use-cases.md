@@ -14,7 +14,7 @@ User
 Choose between a fresh session and an earlier one, and get to a session that is ready for input.
 
 ### Covers
-FR-007, FR-009, FR-010, FR-011, FR-012, FR-017
+FR-007, FR-009, FR-010, FR-011, FR-012, FR-017, FR-018, FR-019
 
 ### Preconditions
 - The server is running and was started from the project folder.
@@ -24,7 +24,7 @@ FR-007, FR-009, FR-010, FR-011, FR-012, FR-017
 2. The page shows the start screen: a button for a fresh session and the project's earlier sessions, most recent first, each with its title and when it was last used.
 3. The user selects an earlier session.
 4. The page shows that session's prompts, replies and commands, newest first, beneath the input.
-5. The page shows Ask first as the approval mode, shows the current model and effort, and puts the cursor in the input.
+5. The page shows the session in the sidebar, shows Ask first as the approval mode, shows the current model and effort, and puts the cursor in the input.
 
 ### Alternative flows
 - 1a. Something other than the app's own page tries to connect: the server refuses the connection before reading any message.
@@ -46,6 +46,8 @@ FR-007, FR-009, FR-010, FR-011, FR-012, FR-017
 - BR-004: Only the app's own page, on the same machine, can connect to the server. Rationale: C-001 and C-002, whoever can connect can run commands.
 - BR-005: An opened session gets a new shell in the project folder. An earlier session's folder changes and environment variables are not restored. Rationale: the previous shell no longer exists.
 - BR-017: A session loads the same project setup as the Claude CLI does in that folder. Rationale: FR-012.
+- BR-025: Every part of the page follows the theme of Draft 2, and parts of the drafts that do not work yet, such as the Git tab, are not shown. Rationale: FR-018, a control that does nothing is confusing.
+- BR-027: The sidebar shows exactly the open session, and its status always matches what is happening in it. Rationale: FR-019 and C-007.
 
 ## UC-002 Run a typed command
 
@@ -96,7 +98,7 @@ User
 Have Claude run commands and change files, while deciding what is allowed to happen.
 
 ### Covers
-FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013
+FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018
 
 ### Preconditions
 - A session is open in Ask first.
@@ -113,6 +115,7 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013
 ### Alternative flows
 - 1a. A typed command is running: the page shows the prompt as queued, and the flow continues at step 2 when the command ends or is moved to the background.
 - 1b. The user takes queued input back before its turn: it leaves the queue and its text returns to the input.
+- 1c. The user presses Shift+Enter: the input gets a new line and nothing is sent. This works for typed commands too.
 - 2a. The prompt starts with `/` and the name of a skill: Claude runs that skill and the flow continues at step 3.
 - 2b. The user sends another prompt while Claude is working: the page shows it as queued. Claude picks it up as soon as its current action is finished, or else when its reply is finished.
 - 2c. The user stops Claude at any point before the reply is finished: Claude stops, a command it is running ends and is marked as stopped, a waiting request is declined, and the reply so far stays visible. Queued input gets its turn next.
@@ -124,6 +127,7 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013
 - 5a. The user declines: the action does not run, the card is marked as declined, and Claude stops and waits for the next prompt. Queued input gets its turn next.
 - 5b. The page is closed or loses its connection before the user answers: the request counts as declined and Claude stops.
 - 7a. Claude asks for another action: the flow continues at step 3.
+- 7b. The user has scrolled down to older entries: what they are reading stays in place while new content is added at the top, and "Jump to newest" takes them back there.
 
 ### Postconditions
 - Every action that needed approval was either approved by the user or did not run.
@@ -137,6 +141,7 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013
 - BR-018: Prompts and typed commands share one queue and are handled in the order they were sent. Queued input never counts as an answer to a waiting request. Rationale: FR-013 and C-005.
 - BR-019: After a stop or a decline, Claude never continues the interrupted work by itself; it acts only on a prompt from the user, which may be one that was already queued. Rationale: FR-004 and FR-005, as in the CLI.
 - BR-022: Claude receives up to 30,000 characters of a command's output in full. If a successful command prints more, Claude receives a preview of up to 2,000 characters and the path of a file with the full output. If a failed command prints more than about 10,000 characters, Claude receives only the beginning and the end. The page always shows everything. Rationale: these are the limits of the CLI, so typed commands and Claude's own commands behave the same.
+- BR-026: New content never moves what the user is reading in older entries. Rationale: FR-018, new entries are added above the older ones.
 
 ## UC-004 Switch the approval mode
 
