@@ -19,12 +19,12 @@ Rationale: the same block is used for typed commands and for commands Claude run
 As a user, I want all typed commands in an open session to share one shell, so that a changed folder or environment variable still applies to my next command.
 Rationale: without this, `!cd client` followed by `!npm test` would run in the wrong folder. On Windows the shell is PowerShell. It starts in the project folder.
 
-### FR-004 Stop a running command
-As a user, I want to stop a running command, so that a hanging or long-running command does not block the session.
-Rationale: a terminal offers Ctrl+C; dev servers and watchers never end by themselves.
+### FR-004 Stop a command or Claude
+As a user, I want to stop a running typed command, and to stop Claude while it is working, so that neither can block the session or carry on in the wrong direction. Stopping Claude also ends any command it is running.
+Rationale: a terminal offers Ctrl+C, and the Claude CLI can be interrupted at any moment.
 
 ### FR-005 Approve or decline what Claude wants to do
-As a user, I want Claude's request to run a command or change a file to appear as a card with Approve and Decline, so that nothing happens until I decide.
+As a user, I want Claude's request to run a command or change a file to appear as a card with Approve and Decline, so that nothing happens until I decide. After a decline Claude stops and waits for my next prompt.
 Rationale: replaces the automatic denial from the unshrimp feature (its C-003 and C-005). The card follows Draft 2 of the design.
 
 ### FR-006 Switch the approval mode
@@ -48,8 +48,32 @@ As a user, I want to open an earlier session and see its prompts, replies and co
 Rationale: a list of sessions is only useful if opening one restores both what I see and what Claude remembers.
 
 ### FR-011 Confirm before leaving a busy session
-As a user, I want to be asked for confirmation when I switch sessions while a command is running or a request is waiting for approval, so that I do not lose work by accident. If I confirm, the command stops and the request is declined.
+As a user, I want to be asked for confirmation when I switch sessions, or close or reload the page, while Claude is working, a command is running or a request is waiting for approval, so that I do not lose work by accident. If I confirm, everything that is running stops and the request is declined.
 Rationale: only one session is open at a time (C-007), so nothing keeps running unseen in the background.
+
+### FR-012 Project setup works as in the CLI
+As a user, I want the project's and my own `CLAUDE.md`, hooks, skills and MCP servers to work as they do in the Claude CLI, so that Claude follows the same instructions and routines here. A skill can be started by typing `/` and its name.
+Rationale: without this the page cannot replace a CLI session; the AIUP routine itself depends on `CLAUDE.md`, a hook and a skill. Hooks run by themselves without a card, as in the CLI, because the user configured them.
+
+### FR-013 Send input while something is running
+As a user, I want to send prompts and typed commands while Claude is working or a typed command is running, so that I do not have to wait before I can continue. The page shows them as queued, handles them in order, and lets me take one back into the input before its turn.
+Rationale: the CLI works this way. A queued prompt can reach Claude in the middle of its work, so it also serves to correct Claude.
+
+### FR-014 Switch the model
+As a user, I want a visible control that shows the current model and lets me choose another one during a session, so that I can match the model to the task.
+Rationale: the CLI offers this through `/model`.
+
+### FR-015 Switch the effort
+As a user, I want a visible control that shows the current effort level and lets me choose another one during a session, so that I can trade speed and usage against thoroughness.
+Rationale: requested by the reviewer. The available levels depend on the model.
+
+### FR-016 Move a typed command to the background
+As a user, I want to move a running typed command to the background, so that a dev server such as `!npm run dev` keeps running while I continue. Its block keeps showing new output and can still be stopped.
+Rationale: the CLI offers this with Ctrl+B. Without it, such a command would hold up the queue (FR-013) until it is stopped.
+
+### FR-017 Remember the model and effort
+As a user, I want the page to follow my Claude settings for the model and effort until I choose something else, and then to remember my choice for every session and project, so that I do not have to set it each time. "Use Claude default" clears the remembered choice.
+Rationale: requested by the reviewer. The choice is kept in a settings file of the app itself (see C-010).
 
 ## Non-functional requirements
 
@@ -68,12 +92,12 @@ The server accepts a websocket connection only when its origin is the app's own 
 Rationale: C-001 is not enough on its own. A website open in the user's browser can also connect to a server on the same machine.
 
 ### C-003 The app decides on approvals, not the host's Claude settings
-The app always sets the approval mode itself. Nothing in the Claude settings on the machine approves an action: not a default mode, and not an "always allow" rule.
-Rationale: PR #1 fixed a case where host settings approved a destructive action before the app could deny it. That fix is on master but not yet on `feature/react-client`, and must be there before this feature starts. Setting the mode does not switch off "always allow" rules, so those need their own handling.
+The app always sets the approval mode itself. Nothing in the Claude settings on the machine approves an action: not a default mode, not an "always allow" rule and not a hook. A setting or hook that blocks an action still counts.
+Rationale: PR #1 fixed a case where host settings approved a destructive action before the app could deny it. That fix is on master but not yet on `feature/react-client`, and must be there before this feature starts. Setting the mode does not switch off "always allow" rules, so those need their own handling. The settings cannot simply be ignored, because FR-012 needs them.
 
 ### C-004 Ask first is the default
 Every fresh or reopened session begins in Ask first, and so does every page load. In this mode Claude's commands and file changes wait for approval; only its built-in read-only actions run without asking.
-Rationale: the reviewer asked for the safest setting as the default. A riskier mode must be a deliberate choice each time.
+Rationale: the reviewer asked for the safest setting as the default. A riskier mode must be a deliberate choice each time, so the mode is never remembered, unlike the model and effort (FR-017).
 
 ### C-005 An unanswered request never runs
 A request waits until the user answers. If the page disconnects or the server stops first, it counts as declined.
@@ -84,12 +108,24 @@ Claude is still reached only through the Agent SDK. The shell for typed commands
 Rationale: the SDK already supports approvals and mode switching, so replacing it would mean rebuilding both.
 
 ### C-007 One open session at a time
-One session is open at a time, and all sessions belong to the project folder. The sessions sidebar with several live sessions, agent questions and the Git view are out of scope.
+One session is open at a time, and all sessions belong to the project folder. The sessions sidebar with several live sessions, multiple-choice questions from Claude and the Git view are out of scope. Until then Claude asks its questions as plain text.
 Rationale: each is planned as a later feature. Choosing an earlier session (FR-009) does not need sessions running side by side.
 
 ### C-008 No interactive programs
 Commands that ask for input while running, such as `npm init`, and full-screen programs, such as `vim`, are not supported. They can be stopped (FR-004).
 Rationale: they need a separate terminal panel, because they do not fit in a newest-first list of blocks. That panel is planned for later.
+
+### C-009 No other CLI commands
+Commands that control the Claude CLI itself, such as `/config` or `/help`, are out of scope. Skills are not affected (FR-012).
+Rationale: the approval mode, model and effort have their own controls; the rest is not needed for everyday work.
+
+### C-010 The Claude settings are never changed
+The app reads the Claude settings but never writes to them. Its own settings live in `~/.unshrimp/settings.json`.
+Rationale: a choice made here would otherwise become the default in the Claude CLI too, and a mistake in that file could break the user's hooks and permission rules.
+
+### C-011 The Claude CLI is the reference
+Where these documents leave behavior open, the app does what the Claude CLI does, and the choice is recorded here.
+Rationale: the app has to stand in for a CLI session, so the least surprising behavior is the familiar one.
 
 ## Glossary
 
@@ -102,6 +138,8 @@ Rationale: they need a separate terminal panel, because they do not fit in a new
 - **Ask first**: the default approval mode, described in C-004.
 - **Accept edits**: approval mode in which Claude's file changes run without asking, while its commands still ask.
 - **Plan**: approval mode in which Claude reads and proposes, but changes nothing.
+- **Effort**: how much work Claude puts into an answer. Higher levels are slower and use more tokens.
+- **Queued input**: a prompt or typed command sent while something was running, whose turn has not come yet.
 - **Loopback address**: the network address a machine uses to reach itself (`127.0.0.1`); other devices cannot connect to it.
 - **Origin**: the address of the web page that opens a connection, reported by the browser.
 
@@ -115,3 +153,6 @@ Rationale: they need a separate terminal panel, because they do not fit in a new
 - [x] Should you be able to answer a command that asks for input, such as `npm init`? Answer: not in this feature (C-008).
 - [x] Should the list also show sessions you started in the normal Claude CLI in the same folder? Answer: yes (FR-009).
 - [x] What happens to a running command or an open approval card when you switch to another session? Answer: the page asks for confirmation, then stops the command and declines the request (FR-011).
+- [x] Does this feature need to stand in for a normal Claude CLI session? Answer: for most everyday work, yes. That adds project setup, stopping Claude, queued input, and model and effort switches (FR-004, FR-012 to FR-015).
+- [x] Which model and effort does a session start with? Answer: those from the Claude settings, until the user switches. The app then remembers the choice in its own file and leaves the Claude settings alone (FR-017, C-010).
+- [x] How can a dev server keep running if later input waits for it? Answer: as in the CLI, by moving it to the background (FR-016).
