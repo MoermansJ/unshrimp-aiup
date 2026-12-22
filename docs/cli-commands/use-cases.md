@@ -1,0 +1,220 @@
+---
+feature: cli-commands
+status: approved
+---
+
+# Use cases: CLI commands — run shell commands from the page and continue earlier sessions
+
+## UC-001 Start or continue a session
+
+### Actor
+User
+
+### Goal
+Choose between a fresh session and an earlier one, and get to a session that is ready for input.
+
+### Covers
+FR-007, FR-009, FR-010, FR-011, FR-012, FR-017
+
+### Preconditions
+- The server is running and was started from the project folder.
+
+### Main flow
+1. The user opens the page, or chooses to start a new session while another one is open.
+2. The page shows the start screen: a button for a fresh session and the project's earlier sessions, most recent first, each with its title and when it was last used.
+3. The user selects an earlier session.
+4. The page shows that session's prompts, replies and commands, newest first, beneath the input.
+5. The page shows Ask first as the approval mode, shows the current model and effort, and puts the cursor in the input.
+
+### Alternative flows
+- 1a. Something other than the app's own page tries to connect: the server refuses the connection before reading any message.
+- 1b. In the open session Claude is working, a command is running or a request is waiting for approval: the page asks for confirmation before leaving it. If the user confirms, everything that is running stops, the request is declined, queued input is dropped and the start screen appears. If the user cancels, the session stays open and nothing changes.
+- 2a. The project has no earlier sessions: the start screen says so and shows only the button for a fresh session.
+- 3a. The user chooses a fresh session: the page opens an empty session and continues at step 5.
+- 4a. The earlier session cannot be read: the page says so and stays on the start screen.
+- 5a. The remembered model is no longer available: the page uses the model from the Claude settings and says so.
+
+### Postconditions
+- Exactly one session is open, in Ask first.
+- In an earlier session, Claude remembers what was said and done in it.
+- The `CLAUDE.md`, hooks, skills and MCP servers that apply to the project folder are active.
+
+### Business rules
+- BR-001: The list contains only sessions of the project folder, whether they were started on this page or in the normal Claude CLI. Rationale: FR-009 and C-007.
+- BR-002: Every session opens in Ask first, whatever mode was used before. Rationale: C-004, a riskier mode must be a deliberate choice each time.
+- BR-003: A session in which Claude is working, a command is running or a request is waiting is never left without confirmation from the user. Rationale: FR-011, no work is lost by accident.
+- BR-004: Only the app's own page, on the same machine, can connect to the server. Rationale: C-001 and C-002, whoever can connect can run commands.
+- BR-005: An opened session gets a new shell in the project folder. An earlier session's folder changes and environment variables are not restored. Rationale: the previous shell no longer exists.
+- BR-017: A session loads the same project setup as the Claude CLI does in that folder. Rationale: FR-012.
+
+## UC-002 Run a typed command
+
+### Actor
+User
+
+### Goal
+Run a shell command from the page and follow its output as in a terminal.
+
+### Covers
+FR-001, FR-002, FR-003, FR-004, FR-011, FR-013, FR-016
+
+### Preconditions
+- A session is open.
+
+### Main flow
+1. The user types `!` followed by a command and presses Enter.
+2. The page clears the input and adds a command block directly beneath it, showing the command and marked as running.
+3. The server runs the command in the session's shell.
+4. The page adds output to the block as the command produces it.
+5. The command ends and the block shows its exit code.
+
+### Alternative flows
+- 1a. There is nothing after the `!`: nothing runs and no block is added.
+- 1b. Claude is working or another typed command is running: the page shows the command as queued, and the flow continues at step 2 when its turn comes.
+- 4a. The user stops the command: the command ends, the block keeps the output so far and is marked as stopped.
+- 4b. The command waits for input or opens a full-screen program: it stays marked as running until the user stops it, as in 4a.
+- 4c. The user closes or reloads the page: the browser asks for confirmation first. If the user confirms, the command stops. If the connection is lost without warning, the command stops too.
+- 4d. The user moves the command to the background: it keeps running, its block is marked as running in the background and keeps showing new output, and the next queued input gets its turn.
+- 5a. The command fails: the block shows its exit code marked as failed.
+
+### Postconditions
+- The block stays in the list, with its output and how it ended.
+- A folder or environment change made by the command applies to the next typed command, unless the command was moved to the background.
+
+### Business rules
+- BR-006: Input starting with `!` always goes to the shell and never directly to Claude; all other input always goes to Claude and never to the shell. Rationale: FR-001, the user must be able to predict what runs.
+- BR-007: A typed command never asks for approval, in any approval mode. Rationale: FR-001, typing it is the approval.
+- BR-008: Typed commands in one session share one shell and run one at a time; only commands moved to the background run alongside others. Rationale: FR-003 and FR-016.
+- BR-009: Nothing keeps running without an open page: not Claude, not a typed command, not a command in the background. Rationale: the user could neither see nor stop it.
+
+## UC-003 Let Claude act with approval
+
+### Actor
+User
+
+### Goal
+Have Claude run commands and change files, while deciding what is allowed to happen.
+
+### Covers
+FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013
+
+### Preconditions
+- A session is open in Ask first.
+
+### Main flow
+1. The user sends a prompt.
+2. The server passes the prompt to Claude, together with the typed commands and output Claude has not seen yet, including new output from commands in the background.
+3. Claude asks to run a command or change a file.
+4. The page adds a card directly beneath the input, showing exactly what will run or change, with Approve and Decline.
+5. The user approves.
+6. The action runs. A command appears as a command block with live output; a file change shows which file changed and how.
+7. Claude continues with the result and finishes its reply.
+
+### Alternative flows
+- 1a. A typed command is running: the page shows the prompt as queued, and the flow continues at step 2 when the command ends or is moved to the background.
+- 1b. The user takes queued input back before its turn: it leaves the queue and its text returns to the input.
+- 2a. The prompt starts with `/` and the name of a skill: Claude runs that skill and the flow continues at step 3.
+- 2b. The user sends another prompt while Claude is working: the page shows it as queued. Claude picks it up as soon as its current action is finished, or else when its reply is finished.
+- 2c. The user stops Claude at any point before the reply is finished: Claude stops, a command it is running ends and is marked as stopped, a waiting request is declined, and the reply so far stays visible. Queued input gets its turn next.
+- 3a. Claude uses a built-in read-only action: it runs without a card.
+- 3b. The approval mode is Accept edits and Claude wants to change a file: the change is made without a card and the flow continues at step 6.
+- 3c. The approval mode is Plan: Claude replies with a proposal and nothing is changed.
+- 3d. A hook or a deny rule in the Claude settings blocks the action: it does not run, no card appears and the page shows that it was blocked.
+- 3e. Claude has a question for the user: it asks in plain text as part of its reply, and the user answers with the next prompt.
+- 5a. The user declines: the action does not run, the card is marked as declined, and Claude stops and waits for the next prompt. Queued input gets its turn next.
+- 5b. The page is closed or loses its connection before the user answers: the request counts as declined and Claude stops.
+- 7a. Claude asks for another action: the flow continues at step 3.
+
+### Postconditions
+- Every action that needed approval was either approved by the user or did not run.
+- Claude remembers the prompt, its reply and what was run or declined.
+
+### Business rules
+- BR-010: An action that needs approval never runs before the user approves that specific action. Rationale: FR-005 and C-005.
+- BR-011: Nothing in the Claude settings on the machine can approve an action, including rules and hooks; they can still block one. Rationale: C-003, this went wrong before PR #1.
+- BR-012: One approval covers one action; the next action asks again. Rationale: Ask first has no "always allow".
+- BR-013: Claude receives typed commands and their output with the user's next prompt, not before, and the page shows that they are shared. Rationale: FR-008, output can contain secrets, so the user must know when it leaves the machine.
+- BR-018: Prompts and typed commands share one queue and are handled in the order they were sent. Queued input never counts as an answer to a waiting request. Rationale: FR-013 and C-005.
+- BR-019: After a stop or a decline, Claude never continues the interrupted work by itself; it acts only on a prompt from the user, which may be one that was already queued. Rationale: FR-004 and FR-005, as in the CLI.
+- BR-022: Claude receives up to 30,000 characters of a command's output in full. If a successful command prints more, Claude receives a preview of up to 2,000 characters and the path of a file with the full output. If a failed command prints more than about 10,000 characters, Claude receives only the beginning and the end. The page always shows everything. Rationale: these are the limits of the CLI, so typed commands and Claude's own commands behave the same.
+
+## UC-004 Switch the approval mode
+
+### Actor
+User
+
+### Goal
+Change how much Claude may do without asking.
+
+### Covers
+FR-006
+
+### Preconditions
+- A session is open.
+
+### Main flow
+1. The user opens the approval mode control, which shows the current mode.
+2. The page shows Ask first, Accept edits and Plan, each with a short explanation.
+3. The user selects a mode.
+4. The page shows the new mode, and Claude's next request follows it.
+
+### Alternative flows
+- 3a. A request is already waiting for approval: its card stays and still needs an answer; the new mode applies to later requests.
+- 4a. The server cannot change the mode: the page says so and keeps showing the mode that is really active.
+
+### Postconditions
+- The mode shown on the page is the mode the server applies.
+
+### Business rules
+- BR-014: Only the user changes the approval mode; Claude cannot. Rationale: otherwise Claude could approve its own actions.
+- BR-015: In Accept edits, Claude's commands still ask for approval. Rationale: a command can do far more than change files in the project.
+- BR-016: Changing the mode never approves a request that is already waiting. Rationale: C-005, only a direct answer counts as consent.
+
+## UC-005 Switch the model or effort
+
+### Actor
+User
+
+### Goal
+Match the model and the effort to the task at hand.
+
+### Covers
+FR-014, FR-015, FR-017
+
+### Preconditions
+- A session is open.
+
+### Main flow
+1. The user opens the model control or the effort control, which shows the current choice.
+2. The page shows the available models, or the effort levels the current model supports.
+3. The user selects one.
+4. The page shows the new choice, Claude's next response uses it, and the app remembers it.
+
+### Alternative flows
+- 2a. The current model has no effort levels: the effort control is disabled and says why.
+- 3a. Claude is working: its current response is not interrupted; the new choice applies from its next response.
+- 3b. The newly selected model does not support the current effort level: the page switches to a level the model does support and shows which one.
+- 3c. The user selects "Use Claude default": the app forgets the remembered choice and uses the one from the Claude settings.
+- 4a. The model or effort cannot be changed: the page says so and keeps showing what is really active.
+
+### Postconditions
+- The model and effort shown on the page are the ones Claude uses.
+- The conversation so far is kept.
+- Fresh and reopened sessions, in every project, start with the remembered choice.
+
+### Business rules
+- BR-020: Only choices that really work are offered: the models available to the user's account and the effort levels the current model supports. Rationale: FR-014 and FR-015.
+- BR-021: The page never shows a model or effort other than the one in use. Rationale: both affect usage and quality, so the user must be able to trust the display.
+- BR-023: Without a remembered choice, the model and effort follow the Claude settings, including later changes to them. Rationale: FR-017.
+- BR-024: A choice made on the page is never written to the Claude settings. Rationale: C-010, the Claude CLI must not change along with it.
+
+## Open questions
+
+- [x] Can you send Claude a prompt while a typed command is still running? Answer: yes, it is queued, as in the CLI (UC-003, 1a). A command that keeps running can be moved to the background (UC-002, 4d).
+- [x] What happens when you press Enter while Claude is still working? Answer: a prompt is queued and picked up as soon as possible (UC-003, 2b). A typed command is queued until Claude is done, as in the CLI (UC-002, 1b).
+- [x] What should Claude do after you decline a request? Answer: stop and wait for the next prompt (UC-003, 5a).
+- [x] Should you also be able to stop Claude itself, not just a running command? Answer: yes, one Stop control ends Claude's whole turn, including any command it is running (FR-004; UC-003, 2c).
+- [x] How much of a long command output should Claude get? Answer: the same as in the CLI (BR-022). The CLI documents these limits for Claude's own commands and does not say whether they hold for typed ones; here they apply to both.
+- [x] What happens to running work when the page is closed or reloaded? Answer: everything stops, but the browser warns first (BR-009; UC-002, 4c).
+- [x] What happens to queued input when you stop Claude? Answer: it gets its turn next, as in the CLI. To prevent that, take it back first (UC-003, 1b and 2c).
+- [x] Does Claude respond by itself when a typed command ends? Answer: no, it waits for the next prompt (FR-008, BR-013). This differs from the CLI, where it does by default; here most typed commands are plain terminal use, and the output should not leave the machine unasked.
