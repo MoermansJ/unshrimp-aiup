@@ -86,10 +86,10 @@ Rationale: the sidebar is a defining part of the design drafts. For now it holds
 ### FR-020 Scrolling moves from message to message
 As a user, I want scrolling to move a visible focus from message to message, so that I never end up somewhere halfway:
 - **Scrolling down** focuses the next message. If that message is completely visible, the list stays where it is, so short messages remain stacked beneath each other. If part of it is out of view, it snaps to the top of the list.
-- **Scrolling up** focuses the previous message and always snaps it to the top of the list.
+- **Scrolling up** focuses the previous message and always snaps it to the top of the list. A long message snaps with its bottom to the bottom of the list instead, so that I arrive at its end and can read upwards from there.
 
-A snap is one smooth movement of 250 ms. A long message can be scrolled through freely. After I have done that, its top and bottom hold me until I scroll twice within one second, so that I do not leave it by accident.
-Rationale: requested by the reviewer. The hold applies only after scrolling freely inside the message, so that it does not slow down moving past a long message.
+A snap is one smooth movement of 250 ms. A long message can be scrolled through freely. After I have done that, its top and bottom hold me until I have kept scrolling in place for a moment (400 ms), so that I do not leave it by accident. Gentle scrolling is enough: how hard or how far I scroll does not matter.
+Rationale: requested by the reviewer. The hold applies only after scrolling freely inside the message, so that it does not slow down turning back right after arriving at a long message.
 
 ### FR-021 Dividers between messages
 As a user, I want an orange horizontal line between messages, so that I can easily tell them apart.
@@ -169,6 +169,7 @@ Deliberate differences from the CLI:
 - **Focused message**: the message the user has scrolled to. It has a slightly lighter background and an orange bar along its left edge.
 - **Long message**: a message that is taller than the visible part of the list.
 - **One scroll**: one continuous movement of the mouse wheel, touchpad or finger, including the part where it slows down by itself, or one press of a scrolling key.
+- **Scrolling in place**: scrolling on in the same direction while the list is held at the top or bottom of a long message, so that nothing moves.
 - **Loopback address**: the network address a machine uses to reach itself (`127.0.0.1`); other devices cannot connect to it.
 - **Origin**: the address of the web page that opens a connection, reported by the browser.
 
@@ -187,3 +188,5 @@ Deliberate differences from the CLI:
 - [x] How can a dev server keep running if later input waits for it? Answer: as in the CLI, by moving it to the background (FR-016).
 - [x] Is the look of the design drafts part of this feature? Answer: yes, for the whole page (FR-018), with a sidebar that shows the open session (FR-019). Several live sessions and the Git view stay out of scope (C-007). The restyle is built first, so that it can be reviewed in the browser before the rest.
 - [x] What counts as one message when snapping (FR-020)? Answer: a reply together with the prompt beneath it is one stop, and an approval card or a typed command's block is a stop of its own. If prompts were stops too, every other scroll would move by only a line or two.
+- [x] Where does a long message stop when scrolling up to it (FR-020)? Answer: with its bottom at the bottom of the list, just above the fade, so that its last line is readable. Moving up past it therefore means scrolling through it, and its top then holds as usual.
+- [x] What ends the hold at the edge of a long message (FR-020)? Answer: scrolling in place for 400 ms. This replaces two separate scrolls within a second, which took too much force. The time is a first choice, to be adjusted after trying it.

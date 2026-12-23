@@ -696,7 +696,7 @@ BR-028
 - When the user scrolls to line 90 and stops, and then scrolls on to line 200
 - Then the list stays at line 90 without jumping, every line up to 200 can be read, and the list stops with line 200 at its bottom
 
-## TS-054 Leaving a long message takes two scrolls within a second
+## TS-054 Leaving a long message takes a moment of scrolling in place
 
 ### Covers
 UC-003, alternative flow 7d
@@ -706,10 +706,10 @@ BR-029
 
 ### Scenario
 - Given the user has scrolled freely through the 200-line second message and the list has stopped at its bottom
-- When the user scrolls down once and waits two seconds, then scrolls down once more, and scrolls down again half a second later
-- Then the list does not move after the first and second scroll, and the third brings the top of the third message to the top of the list. The same happens in the other direction at the top of the message, which leads to the first message
+- When the user scrolls down gently for 200 ms and waits two seconds, and then scrolls down gently without stopping
+- Then the list does not move during the first scroll, and 400 ms into the second one the top of the third message moves to the top of the list. The same happens in the other direction at the top of the message, which leads to the first message
 
-## TS-055 Moving past a long message takes one scroll
+## TS-055 Turning back from a long message takes one scroll
 
 ### Covers
 UC-003, alternative flow 7e
@@ -719,8 +719,8 @@ BR-029
 
 ### Scenario
 - Given the top of the third message is at the top of the list, and the second message is a reply of 200 lines
-- When the user scrolls up once, and then scrolls up once more
-- Then the first scroll brings the top of the second message to the top of the list, and the second scroll brings the top of the first message there without holding
+- When the user scrolls up once, and then scrolls down once
+- Then the first scroll brings the bottom of the second message to the bottom of the list, and the second scroll brings the top of the third message to the top of the list without holding. The same happens in the other direction: after scrolling down from the first message to the top of the second, one scroll up leads back to the first
 
 ## TS-056 The scrollbar is never held
 
@@ -761,7 +761,7 @@ BR-031
 - When the user scrolls down once, and then once more
 - Then the focus moves to the second message and then to the third, exactly one message is marked each time, and the list does not move
 
-## TS-059 Scrolling up snaps every message to the top
+## TS-059 Scrolling up snaps every short message to the top
 
 ### Covers
 UC-003, alternative flow 7g
@@ -813,6 +813,19 @@ BR-032
 - When the user scrolls the focus to the second card and presses Ctrl+Enter
 - Then the action on the first card is approved and the second card is still waiting
 
+## TS-063 Scrolling up to a long message starts at its end
+
+### Covers
+UC-003, alternative flow 7g
+
+### Proves
+BR-028
+
+### Scenario
+- Given the top of the third message is at the top of the list, and the second message is a reply of 200 lines
+- When the user scrolls up once, and then keeps scrolling up to line 1
+- Then the first scroll gives the second message the focus and brings line 200 to the bottom of the list in one smooth movement of 250 ms, and after that the list scrolls freely through the message and stops at line 1
+
 ## Open questions
 
-- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-040 and TS-043) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050, TS-052 to TS-056 and TS-058 to TS-061) are checked by hand in a real browser, because the automated page tests do not scroll.
+- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-040 and TS-043) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050, TS-052 to TS-056, TS-058 to TS-061 and TS-063) are checked by hand in a real browser, because the automated page tests do not scroll.
