@@ -80,7 +80,7 @@ As a user, I want the whole page to look like Draft 2 of the design, so that the
 Rationale: requested by the reviewer. Parts the drafts do not show, such as the start screen and the mode, model and effort controls, follow the same theme. The fonts come with the app, so opening the page makes no request to another website.
 
 ### FR-019 Sidebar with the open session
-As a user, I want a sidebar that shows the open session with its title and status, and a button for a new session, so that I can always see what is going on and get to the start screen. The status shows whether Claude is working, waits for my approval, is done or had an error.
+As a user, I want a sidebar that shows the open session with its title and status, and a button for a new session, so that I can always see what is going on and get to the start screen. The status shows whether Claude is working, waits for my approval, asks me something, is done or had an error.
 Rationale: the sidebar is a defining part of the design drafts. For now it holds one session (C-007).
 
 ### FR-020 Scrolling moves from message to message
@@ -94,6 +94,22 @@ Rationale: requested by the reviewer. The hold applies only after scrolling free
 ### FR-021 Dividers between messages
 As a user, I want an orange horizontal line between messages, so that I can easily tell them apart.
 Rationale: requested by the reviewer. The line uses the orange that the page already uses for its accents (FR-018).
+
+### FR-022 Answer Claude's question by choosing an option
+As a user, I want Claude's questions to appear as a card with options to choose from, like the dialogue in a video game, so that I can answer with one key or click. Each option has a short explanation, and Claude can mark one as recommended. I can always type my own answer instead.
+Rationale: requested by the reviewer. The card follows Draft 3 of the design, and the CLI asks its questions in the same way.
+
+### FR-023 A suggested next prompt
+As a user, I want to see a suggestion for my next prompt after Claude's reply, such as `> run the tests`, so that I know how I could go on. Choosing it puts it in the input, where I can change it before sending.
+Rationale: requested by the reviewer. The Agent SDK predicts at most one prompt per reply, at almost no extra cost, and sometimes none. Several suggestions would need an extra request to Claude after each reply.
+
+### FR-024 Starting options in an empty session
+As a user, I want an empty session to offer a few starting options, so that I can see what the app can do: "Explain this project", "Suggest what to work on next" and "Run a command with !".
+Rationale: requested by the reviewer. The options are fixed, so they cost nothing and appear at once. Continuing an earlier session is not among them, because the start screen already offers it (FR-009).
+
+### FR-025 Follow a message while it is being written
+As a user, I want the list to scroll along when the message being written reaches the bottom of the list, so that I always see the newest line without scrolling. As soon as I scroll up, the list stops following, so that I can read in peace.
+Rationale: requested by the reviewer. A terminal does the same with output that arrives.
 
 ## Non-functional requirements
 
@@ -128,7 +144,7 @@ Claude is still reached only through the Agent SDK. The shell for typed commands
 Rationale: the SDK already supports approvals and mode switching, so replacing it would mean rebuilding both.
 
 ### C-007 One open session at a time
-One session is open at a time, and all sessions belong to the project folder. Several live sessions in the sidebar, multiple-choice questions from Claude and the Git view are out of scope. Until then Claude asks its questions as plain text.
+One session is open at a time, and all sessions belong to the project folder. Several live sessions in the sidebar and the Git view are out of scope.
 Rationale: each is planned as a later feature. Choosing an earlier session (FR-009) does not need sessions running side by side.
 
 ### C-008 No interactive programs
@@ -152,6 +168,8 @@ Deliberate differences from the CLI:
 - **An action that the Claude settings block can still show a card.** The CLI blocks it without asking. The app has to ask before Claude checks its hooks and rules, because a hook could otherwise approve the action while the card is open (C-003). The action never runs, even after approval, and the page then says it was blocked.
 - **Claude does not respond by itself when a typed command ends.** The CLI does by default. Here the output leaves the machine only with the next prompt (FR-008).
 - **Scrolling moves from message to message.** The CLI leaves scrolling to the terminal, which moves freely (FR-020).
+- **A suggested prompt is never sent with one key.** In the CLI, Enter in an empty input sends the suggestion at once. Here it only fills the input, because a prompt can make Claude act (FR-023).
+- **Text the user was typing is kept safe from a question.** The page sets it aside while the question is open and ignores keys that were still being typed when the question appeared (FR-022).
 
 ## Glossary
 
@@ -170,6 +188,7 @@ Deliberate differences from the CLI:
 - **Long message**: a message that is taller than the visible part of the list.
 - **One scroll**: one continuous movement of the mouse wheel, touchpad or finger, including the part where it slows down by itself, or one press of a scrolling key.
 - **Scrolling in place**: scrolling on in the same direction while the list is held at the top or bottom of a long message, so that nothing moves.
+- **Menu**: a list of options marked with `>`, used for Claude's questions, the suggested prompt and the starting options.
 - **Loopback address**: the network address a machine uses to reach itself (`127.0.0.1`); other devices cannot connect to it.
 - **Origin**: the address of the web page that opens a connection, reported by the browser.
 
@@ -190,3 +209,5 @@ Deliberate differences from the CLI:
 - [x] What counts as one message when snapping (FR-020)? Answer: a reply together with the prompt beneath it is one stop, and an approval card or a typed command's block is a stop of its own. If prompts were stops too, every other scroll would move by only a line or two.
 - [x] Where does a long message stop when scrolling up to it (FR-020)? Answer: with its bottom at the bottom of the list, just above the fade, so that its last line is readable. Moving up past it therefore means scrolling through it, and its top then holds as usual.
 - [x] What ends the hold at the edge of a long message (FR-020)? Answer: scrolling in place for 400 ms. This replaces two separate scrolls within a second, which took too much force. The time is a first choice, to be adjusted after trying it.
+- [x] Where do the options and suggestions come from? Answer: Claude's questions bring their own options (FR-022), the Agent SDK predicts one next prompt per reply (FR-023), and the starting options are fixed (FR-024).
+- [x] Which way does the list follow a growing reply, now that the newest message is at the top (FR-025)? Answer: a short reply grows downward without the list moving. Once its message reaches the bottom of the list, the list keeps the end of that message there, just above the fade. The prompt that belongs to the reply stays visible beneath it.

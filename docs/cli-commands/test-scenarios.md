@@ -488,18 +488,18 @@ BR-017
 - When the user sends `/greet`
 - Then the reply is "Hello from the skill"
 
-## TS-038 Claude asks its questions in plain text
+## TS-038 Claude's question is answered by choosing an option
 
 ### Covers
-UC-003, alternative flow 3e
+UC-006, main flow
 
 ### Proves
-BR-019
+BR-035
 
 ### Scenario
 - Given an empty session
-- When the user asks "Ask me which color I want, then wait" and then answers "Green"
-- Then the question appears as normal reply text, Claude waits for the answer, and its next reply refers to green
+- When the user asks "Ask me whether I want green or blue, then wait", moves the mark to blue with the arrow key and presses Enter
+- Then the card shows both colors and "Something else", the sidebar shows that Claude asks something, Claude waits until Enter is pressed, and its reply then refers to blue
 
 ## TS-039 Accept edits changes files but still asks for commands
 
@@ -826,6 +826,136 @@ BR-028
 - When the user scrolls up once, and then keeps scrolling up to line 1
 - Then the first scroll gives the second message the focus and brings line 200 to the bottom of the list in one smooth movement of 250 ms, and after that the list scrolls freely through the message and stops at line 1
 
+## TS-064 A question answered in the user's own words
+
+### Covers
+UC-006, alternative flow 3a
+
+### Proves
+BR-035
+
+### Scenario
+- Given Claude asks "Which port should the server use?" with the options "Port 3000" and "A free port"
+- When the user chooses "Something else", types "4000" and presses Enter
+- Then the cursor is in the input, nothing is chosen while typing, and Claude continues with "4000" as the answer
+
+## TS-065 Several questions and several answers
+
+### Covers
+UC-006, alternative flows 1a and 3b
+
+### Proves
+BR-035
+
+### Scenario
+- Given Claude asks two questions at once, and the second one allows several answers
+- When the user answers the first with the key 1, and selects the first and third option of the second with Space and confirms with Enter
+- Then the card shows that this is question 1 of 2 and then 2 of 2, and Claude gets both answers only after the last one, with exactly the two selected options for the second question
+
+## TS-066 Typing when a question appears chooses nothing
+
+### Covers
+UC-006, alternative flow 2a
+
+### Proves
+BR-036
+
+### Scenario
+- Given the user is typing "fix test 1 and" while Claude is working
+- When a question appears after "fix test" and the user types on without pausing, then stops for a second and presses 2
+- Then no option is chosen while typing, the key 2 chooses the second option, and "fix test 1 and" is back in the input afterwards without having been sent
+
+## TS-067 A dismissed question gets no answer
+
+### Covers
+UC-006, alternative flows 3c and 3d
+
+### Proves
+BR-035
+
+### Scenario
+- Given Claude has asked a question and the user had already queued the prompt "list the files"
+- When the user presses Esc
+- Then the question is marked as dismissed, Claude does not receive an answer to it, and "list the files" gets its turn as a new prompt. If the page is closed instead of pressing Esc, Claude stops without an answer
+
+## TS-068 Two waiting cards take turns
+
+### Covers
+UC-006, alternative flow 1b
+
+### Proves
+BR-035
+
+### Scenario
+- Given an approval card for `echo one` is waiting and a question with two options appears after it
+- When the user presses Ctrl+Enter, and then 2 after a second
+- Then Ctrl+Enter approves only `echo one` and leaves the question open, and 2 chooses the second option of the question
+
+## TS-069 A suggested prompt is only filled in
+
+### Covers
+UC-003, alternative flow 7l
+
+### Proves
+BR-034
+
+### Scenario
+- Given Claude has finished its second reply and the page shows the suggestion `> run the tests`
+- When the user presses Enter in the empty input, adds " again" and presses Enter
+- Then after the first Enter the input contains "run the tests" and nothing is sent, and after the second Enter "run the tests again" is sent and the suggestion is gone
+
+## TS-070 An empty session offers starting options
+
+### Covers
+UC-001, alternative flow 3a
+
+### Proves
+BR-034
+
+### Scenario
+- Given the start screen is shown
+- When the user chooses a fresh session, chooses "Run a command with !" and types "dir"
+- Then the three starting options are shown at first, the input contains `!` after choosing one, nothing has been sent, and the options are gone
+
+## TS-071 The list follows a reply that grows past the bottom
+
+### Covers
+UC-003, alternative flow 7i
+
+### Proves
+BR-033
+
+### Scenario
+- Given the list shows 30 lines at a time and the newest message has the focus
+- When the user asks for a reply of 200 lines
+- Then the list does not move until the message reaches its bottom, then the newest line stays visible there until line 200, and "Jump to newest" is not shown
+
+## TS-072 Scrolling up stops the following
+
+### Covers
+UC-003, alternative flow 7j
+
+### Proves
+BR-033
+
+### Scenario
+- Given the list follows a reply that has reached line 100 of 200
+- When the user scrolls up to line 50, waits while ten more lines arrive, and then scrolls down to the end of the message
+- Then line 50 stays at the same place while the ten lines arrive, and the list follows the reply again after the user has reached its end
+
+## TS-073 A card interrupts the following
+
+### Covers
+UC-003, alternative flow 7k
+
+### Proves
+BR-031
+
+### Scenario
+- Given the list follows a long reply
+- When Claude asks to run `echo hi`, the user approves, and Claude continues the same reply
+- Then the card gets the focus with its top at the top of the list, and after the approval the list shows the end of the growing reply again and follows it
+
 ## Open questions
 
-- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-040 and TS-043) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050, TS-052 to TS-056, TS-058 to TS-061 and TS-063) are checked by hand in a real browser, because the automated page tests do not scroll.
+- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-038, TS-040, TS-043 and TS-069) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050, TS-052 to TS-056, TS-058 to TS-061, TS-063 and TS-071 to TS-073) are checked by hand in a real browser, because the automated page tests do not scroll.
