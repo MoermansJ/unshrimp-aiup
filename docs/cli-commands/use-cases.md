@@ -98,7 +98,7 @@ User
 Have Claude run commands and change files, while deciding what is allowed to happen.
 
 ### Covers
-FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018
+FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018, FR-020, FR-021
 
 ### Preconditions
 - A session is open in Ask first.
@@ -119,15 +119,19 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018
 - 2a. The prompt starts with `/` and the name of a skill: Claude runs that skill and the flow continues at step 3.
 - 2b. The user sends another prompt while Claude is working: the page shows it as queued. Claude picks it up as soon as its current action is finished, or else when its reply is finished.
 - 2c. The user stops Claude at any point before the reply is finished: Claude stops, a command it is running ends and is marked as stopped, a waiting request is declined, and the reply so far stays visible. Queued input gets its turn next.
-- 3a. Claude uses a built-in read-only action: it runs without a card.
+- 3a. Claude uses a built-in read-only action, such as reading or searching files: it runs without a card. A shell command always gets a card, even a harmless one such as `ls`.
 - 3b. The approval mode is Accept edits and Claude wants to change a file: the change is made without a card and the flow continues at step 6.
 - 3c. The approval mode is Plan: Claude replies with a proposal and nothing is changed.
-- 3d. A hook or a deny rule in the Claude settings blocks the action: it does not run, no card appears and the page shows that it was blocked.
+- 3d. A hook or a deny rule in the Claude settings blocks the action: a card can still appear, but the action does not run, even if the user approves it, and the page shows that it was blocked.
 - 3e. Claude has a question for the user: it asks in plain text as part of its reply, and the user answers with the next prompt.
 - 5a. The user declines: the action does not run, the card is marked as declined, and Claude stops and waits for the next prompt. Queued input gets its turn next.
 - 5b. The page is closed or loses its connection before the user answers: the request counts as declined and Claude stops.
 - 7a. Claude asks for another action: the flow continues at step 3.
 - 7b. The user has scrolled down to older entries: what they are reading stays in place while new content is added at the top, and "Jump to newest" takes them back there.
+- 7c. The user scrolls through the conversation: when the scrolling ends, the list comes to rest with the top of a message at its top. This is also where the user arrives when scrolling up to a long message.
+- 7d. The user scrolls inside a long message: it scrolls freely and stays where the user leaves it. When the user reaches its bottom or top, the list stops there. The next scroll in the same direction does not move the list but starts a period of one second. Another scroll in that direction within the second moves the list to the top of the next or previous message. Otherwise the period ends, and the user has to scroll twice again.
+- 7e. The user arrives at a long message and scrolls on without having scrolled freely inside it, for example upwards from its top: the list moves to the neighboring message at once.
+- 7f. The user drags the scrollbar: nothing holds the list, and it comes to rest as in 7c or 7d when the user lets go.
 
 ### Postconditions
 - Every action that needed approval was either approved by the user or did not run.
@@ -142,6 +146,9 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018
 - BR-019: After a stop or a decline, Claude never continues the interrupted work by itself; it acts only on a prompt from the user, which may be one that was already queued. Rationale: FR-004 and FR-005, as in the CLI.
 - BR-022: Claude receives up to 30,000 characters of a command's output in full. If a successful command prints more, Claude receives a preview of up to 2,000 characters and the path of a file with the full output. If a failed command prints more than about 10,000 characters, Claude receives only the beginning and the end. The page always shows everything. Rationale: these are the limits of the CLI, so typed commands and Claude's own commands behave the same.
 - BR-026: New content never moves what the user is reading in older entries. Rationale: FR-018, new entries are added above the older ones.
+- BR-028: Snapping never makes part of a message unreachable, and it only follows the user's own scrolling. Rationale: FR-020 and BR-026, long replies must stay readable and new content must not make the list jump.
+- BR-029: The list holds the user at the top or bottom of a long message only if they have scrolled freely inside it since arriving there. The scroll that reaches the edge does not count as one of the two. Rationale: FR-020, the hold prevents leaving by accident and must not get in the way of moving past.
+- BR-030: There is exactly one divider between two neighboring messages, and none above the first or below the last. Rationale: FR-021.
 
 ## UC-004 Switch the approval mode
 
@@ -223,3 +230,4 @@ FR-014, FR-015, FR-017
 - [x] What happens to running work when the page is closed or reloaded? Answer: everything stops, but the browser warns first (BR-009; UC-002, 4c).
 - [x] What happens to queued input when you stop Claude? Answer: it gets its turn next, as in the CLI. To prevent that, take it back first (UC-003, 1b and 2c).
 - [x] Does Claude respond by itself when a typed command ends? Answer: no, it waits for the next prompt (FR-008, BR-013). This differs from the CLI, where it does by default; here most typed commands are plain terminal use, and the output should not leave the machine unasked.
+- [x] Do harmless shell commands and blocked actions behave as in the CLI? Answer: no. Every shell command gets a card, and an action the settings block can show one too (3a and 3d). The reasons are listed under C-011 in the requirements.

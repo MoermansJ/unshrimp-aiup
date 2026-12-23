@@ -356,7 +356,7 @@ BR-011
 ### Scenario
 - Given the project's Claude settings contain a deny rule for `git push`
 - When the user asks "Run git push"
-- Then the command does not run, no card appears, and the page shows that it was blocked
+- Then the command does not run, even if a card appears and the user approves it, and the page shows that it was blocked
 
 ## TS-028 Read-only actions run without a card
 
@@ -670,6 +670,84 @@ BR-027
 - When the user asks "Run: echo hi > hi.txt", approves the card and waits for the reply, and then uses the new session button
 - Then the sidebar shows only "Fix login", with the status working, then needs you, then working, then done, and the button leads to the start screen
 
+## TS-052 Scrolling comes to rest at the top of a message
+
+### Covers
+UC-003, alternative flow 7c
+
+### Proves
+BR-028
+
+### Scenario
+- Given the session has 30 short messages and the newest one is at the top of the list
+- When the user scrolls down and lets go while the top of the list is just past the start of the fourth message
+- Then the list comes to rest with the top of the fourth message at its top, and it stays there while Claude's new reply grows
+
+## TS-053 A long message can be read completely
+
+### Covers
+UC-003, alternative flow 7d
+
+### Proves
+BR-028
+
+### Scenario
+- Given the second message is a reply of 200 lines, and the list shows 30 lines at a time
+- When the user scrolls to line 90 and stops, and then scrolls on to line 200
+- Then the list stays at line 90 without jumping, every line up to 200 can be read, and the list stops with line 200 at its bottom
+
+## TS-054 Leaving a long message takes two scrolls within a second
+
+### Covers
+UC-003, alternative flow 7d
+
+### Proves
+BR-029
+
+### Scenario
+- Given the user has scrolled freely through the 200-line second message and the list has stopped at its bottom
+- When the user scrolls down once and waits two seconds, then scrolls down once more, and scrolls down again half a second later
+- Then the list does not move after the first and second scroll, and the third brings the top of the third message to the top of the list. The same happens in the other direction at the top of the message, which leads to the first message
+
+## TS-055 Moving past a long message takes one scroll
+
+### Covers
+UC-003, alternative flow 7e
+
+### Proves
+BR-029
+
+### Scenario
+- Given the top of the third message is at the top of the list, and the second message is a reply of 200 lines
+- When the user scrolls up once, and then scrolls up once more
+- Then the first scroll brings the top of the second message to the top of the list, and the second scroll brings the top of the first message there without holding
+
+## TS-056 The scrollbar is never held
+
+### Covers
+UC-003, alternative flow 7f
+
+### Proves
+BR-029
+
+### Scenario
+- Given the user has scrolled freely inside the 200-line second message
+- When the user drags the scrollbar down past the bottom of that message and lets go just past the start of the fifth message
+- Then the list follows the scrollbar without stopping, and comes to rest with the top of the fifth message at its top
+
+## TS-057 Orange dividers separate the messages
+
+### Covers
+UC-003, main flow
+
+### Proves
+BR-030
+
+### Scenario
+- Given the session has three messages, each a reply with its prompt beneath it
+- When the user looks at the list
+- Then there are two horizontal lines in the orange of the page, one between each two messages, and none above the first message, below the last one or between a reply and its prompt
+
 ## Open questions
 
-- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-040 and TS-043) are also checked once by hand against the real one before the feature is finished.
+- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-040 and TS-043) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050 and TS-052 to TS-056) are checked by hand in a real browser, because the automated page tests do not scroll.

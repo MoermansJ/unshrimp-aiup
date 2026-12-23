@@ -83,6 +83,14 @@ Rationale: requested by the reviewer. Parts the drafts do not show, such as the 
 As a user, I want a sidebar that shows the open session with its title and status, and a button for a new session, so that I can always see what is going on and get to the start screen. The status shows whether Claude is working, waits for my approval, is done or had an error.
 Rationale: the sidebar is a defining part of the design drafts. For now it holds one session (C-007).
 
+### FR-020 Scrolling snaps to messages
+As a user, I want scrolling through the conversation to come to rest with the top of a message at the top of the list, so that I move from message to message instead of ending up somewhere halfway. A long message can be scrolled through freely. After I have done that, its top and bottom hold me until I scroll twice within one second, so that I do not leave it by accident.
+Rationale: requested by the reviewer. The hold applies only after scrolling freely inside the message, so that it does not slow down moving past a long message.
+
+### FR-021 Dividers between messages
+As a user, I want an orange horizontal line between messages, so that I can easily tell them apart.
+Rationale: requested by the reviewer. The line uses the orange that the page already uses for its accents (FR-018).
+
 ## Non-functional requirements
 
 ### NFR-001 Live output
@@ -104,7 +112,7 @@ The app always sets the approval mode itself. Nothing in the Claude settings on 
 Rationale: PR #1 fixed a case where host settings approved a destructive action before the app could deny it. That fix is on master but not yet on `feature/react-client`, and must be there before this feature starts. Setting the mode does not switch off "always allow" rules, so those need their own handling. The settings cannot simply be ignored, because FR-012 needs them.
 
 ### C-004 Ask first is the default
-Every fresh or reopened session begins in Ask first, and so does every page load. In this mode Claude's commands and file changes wait for approval; only its built-in read-only actions run without asking.
+Every fresh or reopened session begins in Ask first, and so does every page load. In this mode Claude's commands and file changes wait for approval; only its built-in read-only actions, such as reading and searching files, run without asking. Every shell command asks, even a harmless one such as `ls`.
 Rationale: the reviewer asked for the safest setting as the default. A riskier mode must be a deliberate choice each time, so the mode is never remembered, unlike the model and effort (FR-017).
 
 ### C-005 An unanswered request never runs
@@ -135,6 +143,12 @@ Rationale: a choice made here would otherwise become the default in the Claude C
 Where these documents leave behavior open, the app does what the Claude CLI does, and the choice is recorded here.
 Rationale: the app has to stand in for a CLI session, so the least surprising behavior is the familiar one.
 
+Deliberate differences from the CLI:
+- **Every shell command from Claude needs approval.** The CLI runs harmless commands such as `ls` without asking. The Agent SDK does not tell the app which commands those are, and judging that itself could let a harmful one through (C-004).
+- **An action that the Claude settings block can still show a card.** The CLI blocks it without asking. The app has to ask before Claude checks its hooks and rules, because a hook could otherwise approve the action while the card is open (C-003). The action never runs, even after approval, and the page then says it was blocked.
+- **Claude does not respond by itself when a typed command ends.** The CLI does by default. Here the output leaves the machine only with the next prompt (FR-008).
+- **Scrolling snaps to messages.** The CLI leaves scrolling to the terminal, which moves freely (FR-020).
+
 ## Glossary
 
 - **Typed command**: input starting with `!`, run in the shell without involving Claude.
@@ -148,6 +162,8 @@ Rationale: the app has to stand in for a CLI session, so the least surprising be
 - **Plan**: approval mode in which Claude reads and proposes, but changes nothing.
 - **Effort**: how much work Claude puts into an answer. Higher levels are slower and use more tokens.
 - **Queued input**: a prompt or typed command sent while something was running, whose turn has not come yet.
+- **Long message**: a message that is taller than the visible part of the list.
+- **One scroll**: one continuous movement of the mouse wheel, touchpad or finger, including the part where it slows down by itself, or one press of a scrolling key.
 - **Loopback address**: the network address a machine uses to reach itself (`127.0.0.1`); other devices cannot connect to it.
 - **Origin**: the address of the web page that opens a connection, reported by the browser.
 
@@ -165,3 +181,4 @@ Rationale: the app has to stand in for a CLI session, so the least surprising be
 - [x] Which model and effort does a session start with? Answer: those from the Claude settings, until the user switches. The app then remembers the choice in its own file and leaves the Claude settings alone (FR-017, C-010).
 - [x] How can a dev server keep running if later input waits for it? Answer: as in the CLI, by moving it to the background (FR-016).
 - [x] Is the look of the design drafts part of this feature? Answer: yes, for the whole page (FR-018), with a sidebar that shows the open session (FR-019). Several live sessions and the Git view stay out of scope (C-007). The restyle is built first, so that it can be reviewed in the browser before the rest.
+- [x] What counts as one message when snapping (FR-020)? Answer: a reply together with the prompt beneath it is one stop, and an approval card or a typed command's block is a stop of its own. If prompts were stops too, every other scroll would move by only a line or two.
