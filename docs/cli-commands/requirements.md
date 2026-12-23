@@ -83,8 +83,12 @@ Rationale: requested by the reviewer. Parts the drafts do not show, such as the 
 As a user, I want a sidebar that shows the open session with its title and status, and a button for a new session, so that I can always see what is going on and get to the start screen. The status shows whether Claude is working, waits for my approval, is done or had an error.
 Rationale: the sidebar is a defining part of the design drafts. For now it holds one session (C-007).
 
-### FR-020 Scrolling snaps to messages
-As a user, I want scrolling through the conversation to come to rest with the top of a message at the top of the list, so that I move from message to message instead of ending up somewhere halfway. A long message can be scrolled through freely. After I have done that, its top and bottom hold me until I scroll twice within one second, so that I do not leave it by accident.
+### FR-020 Scrolling moves from message to message
+As a user, I want scrolling to move a visible focus from message to message, so that I never end up somewhere halfway:
+- **Scrolling down** focuses the next message. If that message is completely visible, the list stays where it is, so short messages remain stacked beneath each other. If part of it is out of view, it snaps to the top of the list.
+- **Scrolling up** focuses the previous message and always snaps it to the top of the list.
+
+A snap is one smooth movement of 250 ms. A long message can be scrolled through freely. After I have done that, its top and bottom hold me until I scroll twice within one second, so that I do not leave it by accident.
 Rationale: requested by the reviewer. The hold applies only after scrolling freely inside the message, so that it does not slow down moving past a long message.
 
 ### FR-021 Dividers between messages
@@ -147,7 +151,7 @@ Deliberate differences from the CLI:
 - **Every shell command from Claude needs approval.** The CLI runs harmless commands such as `ls` without asking. The Agent SDK does not tell the app which commands those are, and judging that itself could let a harmful one through (C-004).
 - **An action that the Claude settings block can still show a card.** The CLI blocks it without asking. The app has to ask before Claude checks its hooks and rules, because a hook could otherwise approve the action while the card is open (C-003). The action never runs, even after approval, and the page then says it was blocked.
 - **Claude does not respond by itself when a typed command ends.** The CLI does by default. Here the output leaves the machine only with the next prompt (FR-008).
-- **Scrolling snaps to messages.** The CLI leaves scrolling to the terminal, which moves freely (FR-020).
+- **Scrolling moves from message to message.** The CLI leaves scrolling to the terminal, which moves freely (FR-020).
 
 ## Glossary
 
@@ -162,6 +166,7 @@ Deliberate differences from the CLI:
 - **Plan**: approval mode in which Claude reads and proposes, but changes nothing.
 - **Effort**: how much work Claude puts into an answer. Higher levels are slower and use more tokens.
 - **Queued input**: a prompt or typed command sent while something was running, whose turn has not come yet.
+- **Focused message**: the message the user has scrolled to. It has a slightly lighter background and an orange bar along its left edge.
 - **Long message**: a message that is taller than the visible part of the list.
 - **One scroll**: one continuous movement of the mouse wheel, touchpad or finger, including the part where it slows down by itself, or one press of a scrolling key.
 - **Loopback address**: the network address a machine uses to reach itself (`127.0.0.1`); other devices cannot connect to it.

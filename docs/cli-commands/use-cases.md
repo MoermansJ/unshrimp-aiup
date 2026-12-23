@@ -128,10 +128,12 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018, FR-020, FR-021
 - 5b. The page is closed or loses its connection before the user answers: the request counts as declined and Claude stops.
 - 7a. Claude asks for another action: the flow continues at step 3.
 - 7b. The user has scrolled down to older entries: what they are reading stays in place while new content is added at the top, and "Jump to newest" takes them back there.
-- 7c. The user scrolls through the conversation: when the scrolling ends, the list comes to rest with the top of a message at its top. This is also where the user arrives when scrolling up to a long message.
-- 7d. The user scrolls inside a long message: it scrolls freely and stays where the user leaves it. When the user reaches its bottom or top, the list stops there. The next scroll in the same direction does not move the list but starts a period of one second. Another scroll in that direction within the second moves the list to the top of the next or previous message. Otherwise the period ends, and the user has to scroll twice again.
-- 7e. The user arrives at a long message and scrolls on without having scrolled freely inside it, for example upwards from its top: the list moves to the neighboring message at once.
-- 7f. The user drags the scrollbar: nothing holds the list, and it comes to rest as in 7c or 7d when the user lets go.
+- 7c. The user scrolls down: the next message gets the focus. If it is completely visible, the list does not move. If part of it is out of view, it snaps to the top of the list. A continuing scroll moves on by one message for each notch of the mouse wheel, or the same distance on a touchpad, and stops at a long message.
+- 7d. The user scrolls inside a long message: it scrolls freely and stays where the user leaves it. When the user reaches its bottom or top, the list stops there. The next scroll in the same direction does not move the list but starts a period of one second. Another scroll in that direction within the second focuses the next or previous message, as in 7c or 7g. Otherwise the period ends, and the user has to scroll twice again.
+- 7e. The user arrives at a long message and scrolls on without having scrolled freely inside it, for example upwards from its top: the neighboring message gets the focus at once, as in 7c or 7g.
+- 7f. The user drags the scrollbar: nothing holds the list. When the user lets go inside a long message, the list stays there; otherwise the nearest message snaps to the top. That message gets the focus.
+- 7g. The user scrolls up: the previous message gets the focus and snaps to the top of the list, also if it was already visible. A continuing scroll works as in 7c.
+- 7h. The end of the list is reached before a message can get to the top: the list moves as far as it can, and the message still gets the focus.
 
 ### Postconditions
 - Every action that needed approval was either approved by the user or did not run.
@@ -149,6 +151,8 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018, FR-020, FR-021
 - BR-028: Snapping never makes part of a message unreachable, and it only follows the user's own scrolling. Rationale: FR-020 and BR-026, long replies must stay readable and new content must not make the list jump.
 - BR-029: The list holds the user at the top or bottom of a long message only if they have scrolled freely inside it since arriving there. The scroll that reaches the edge does not count as one of the two. Rationale: FR-020, the hold prevents leaving by accident and must not get in the way of moving past.
 - BR-030: There is exactly one divider between two neighboring messages, and none above the first or below the last. Rationale: FR-021.
+- BR-031: Exactly one message has the focus, starting with the newest. A new message takes the focus only if the newest message had it and the list is at its top; otherwise the focus stays where it is. "Jump to newest" also moves the focus there. Rationale: FR-020 and BR-026, the focus shows where the user is reading.
+- BR-032: The focus never decides which request is answered. Ctrl+Enter and Esc always answer the waiting card that shows those keys. Rationale: BR-010, scrolling must not change what gets approved.
 
 ## UC-004 Switch the approval mode
 

@@ -670,7 +670,7 @@ BR-027
 - When the user asks "Run: echo hi > hi.txt", approves the card and waits for the reply, and then uses the new session button
 - Then the sidebar shows only "Fix login", with the status working, then needs you, then working, then done, and the button leads to the start screen
 
-## TS-052 Scrolling comes to rest at the top of a message
+## TS-052 A message that is partly out of view snaps to the top
 
 ### Covers
 UC-003, alternative flow 7c
@@ -679,9 +679,9 @@ UC-003, alternative flow 7c
 BR-028
 
 ### Scenario
-- Given the session has 30 short messages and the newest one is at the top of the list
-- When the user scrolls down and lets go while the top of the list is just past the start of the fourth message
-- Then the list comes to rest with the top of the fourth message at its top, and it stays there while Claude's new reply grows
+- Given the session has 30 short messages, the first three are completely visible, the fourth is cut off at the bottom, and the third has the focus
+- When the user scrolls down once
+- Then the fourth message gets the focus and moves to the top of the list in one smooth movement of 250 ms, and it stays there while Claude's new reply grows
 
 ## TS-053 A long message can be read completely
 
@@ -733,7 +733,7 @@ BR-029
 ### Scenario
 - Given the user has scrolled freely inside the 200-line second message
 - When the user drags the scrollbar down past the bottom of that message and lets go just past the start of the fifth message
-- Then the list follows the scrollbar without stopping, and comes to rest with the top of the fifth message at its top
+- Then the list follows the scrollbar without stopping, and comes to rest with the top of the fifth message at its top, and that message has the focus
 
 ## TS-057 Orange dividers separate the messages
 
@@ -748,6 +748,71 @@ BR-030
 - When the user looks at the list
 - Then there are two horizontal lines in the orange of the page, one between each two messages, and none above the first message, below the last one or between a reply and its prompt
 
+## TS-058 Visible messages stay stacked while the focus moves down
+
+### Covers
+UC-003, alternative flow 7c
+
+### Proves
+BR-031
+
+### Scenario
+- Given the first three messages are completely visible beneath each other and the first has the focus
+- When the user scrolls down once, and then once more
+- Then the focus moves to the second message and then to the third, exactly one message is marked each time, and the list does not move
+
+## TS-059 Scrolling up snaps every message to the top
+
+### Covers
+UC-003, alternative flow 7g
+
+### Proves
+BR-031
+
+### Scenario
+- Given the session has 30 short messages, the first three are completely visible, and the third has the focus
+- When the user scrolls up once, and then once more
+- Then the second message gets the focus and snaps to the top of the list, and then the first message does the same
+
+## TS-060 The last messages can get the focus
+
+### Covers
+UC-003, alternative flow 7h
+
+### Proves
+BR-031
+
+### Scenario
+- Given the end of the list is in view and shows the last three messages, of which the first has the focus
+- When the user scrolls down twice and then up once
+- Then the focus moves to the last message and back to the one before it, and the list does not move because it is already at its end
+
+## TS-061 A new message does not take the focus from an older one
+
+### Covers
+UC-003, alternative flow 7b
+
+### Proves
+BR-031
+
+### Scenario
+- Given the fourth message has the focus
+- When a new message appears at the top, and the user then clicks "Jump to newest" and sends another prompt
+- Then the focus first stays on the same message in the same place, then moves to the newest message, and then to the message of the new prompt
+
+## TS-062 The focus does not change what is approved
+
+### Covers
+UC-003, main flow
+
+### Proves
+BR-032
+
+### Scenario
+- Given two cards are waiting, and the keys Ctrl+Enter and Esc are shown on the first
+- When the user scrolls the focus to the second card and presses Ctrl+Enter
+- Then the action on the first card is approved and the second card is still waiting
+
 ## Open questions
 
-- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-040 and TS-043) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050 and TS-052 to TS-056) are checked by hand in a real browser, because the automated page tests do not scroll.
+- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-040 and TS-043) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050, TS-052 to TS-056 and TS-058 to TS-061) are checked by hand in a real browser, because the automated page tests do not scroll.
