@@ -76,8 +76,8 @@ As a user, I want the page to follow my Claude settings for the model and effort
 Rationale: requested by the reviewer. The choice is kept in a settings file of the app itself (see C-010).
 
 ### FR-018 Look of the design drafts
-As a user, I want the whole page to look like Draft 2 of the design, so that the new parts and the existing ones form one whole. This includes its colors and fonts, the labeled message box in which Shift+Enter starts a new line, and the "Jump to newest" button.
-Rationale: requested by the reviewer. Parts the drafts do not show, such as the start screen and the mode, model and effort controls, follow the same theme. The fonts come with the app, so opening the page makes no request to another website.
+As a user, I want the whole page to look like Draft 2 of the design, so that the new parts and the existing ones form one whole. This includes its colors and fonts, the message box with its block-shaped cursor, in which Shift+Enter starts a new line, and the "Jump to newest" button.
+Rationale: requested by the reviewer. Unlike in the drafts, the message box has no "Message" label, because its purpose is clear without one; it gets a label only while Claude asks something (FR-022). Parts the drafts do not show, such as the start screen and the mode, model and effort controls, follow the same theme. The fonts come with the app, so opening the page makes no request to another website.
 
 ### FR-019 Sidebar with the open session
 As a user, I want a sidebar that shows the open session with its title and status, and a button for a new session, so that I can always see what is going on and get to the start screen. The status shows whether Claude is working, waits for my approval, asks me something, is done or had an error.
