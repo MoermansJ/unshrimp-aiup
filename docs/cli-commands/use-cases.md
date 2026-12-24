@@ -73,10 +73,10 @@ FR-001, FR-002, FR-003, FR-004, FR-011, FR-013, FR-016
 ### Alternative flows
 - 1a. There is nothing after the `!`: nothing runs and no block is added.
 - 1b. Claude is working or another typed command is running: the page shows the command as queued, and the flow continues at step 2 when its turn comes.
-- 4a. The user stops the command: the command ends, the block keeps the output so far and is marked as stopped.
+- 4a. The user stops the command, with the button or Esc: the command ends, the block keeps the output so far and is marked as stopped.
 - 4b. The command waits for input or opens a full-screen program: it stays marked as running until the user stops it, as in 4a.
 - 4c. The user closes or reloads the page: the browser asks for confirmation first. If the user confirms, the command stops. If the connection is lost without warning, the command stops too.
-- 4d. The user moves the command to the background: it keeps running, its block is marked as running in the background and keeps showing new output, and the next queued input gets its turn.
+- 4d. The user moves the command to the background, with the button or Ctrl+B: it keeps running, its block is marked as running in the background and keeps showing new output, and the next queued input gets its turn.
 - 5a. The command fails: the block shows its exit code marked as failed.
 
 ### Postconditions
@@ -114,14 +114,14 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018, FR-020, FR-021, 
 
 ### Alternative flows
 - 1a. A typed command is running: the page shows the prompt as queued, and the flow continues at step 2 when the command ends or is moved to the background.
-- 1b. The user takes queued input back before its turn: it leaves the queue and its text returns to the input.
+- 1b. The user takes queued input back before its turn, with the button or with Arrow up in an empty input: it leaves the queue and its text returns to the input.
 - 1c. The user presses Shift+Enter: the input gets a new line and nothing is sent. This works for typed commands too.
 - 2a. The prompt starts with `/` and the name of a skill: Claude runs that skill and the flow continues at step 3.
 - 2b. The user sends another prompt while Claude is working: the page shows it as queued. Claude picks it up as soon as its current action is finished, or else when its reply is finished.
-- 2c. The user stops Claude at any point before the reply is finished: Claude stops, a command it is running ends and is marked as stopped, a waiting request is declined, and the reply so far stays visible. Queued input gets its turn next.
+- 2c. The user stops Claude at any point before the reply is finished, with the button or, while no card is waiting, with Esc: Claude stops, a command it is running ends and is marked as stopped, a waiting request is declined, and the reply so far stays visible. Queued input gets its turn next.
 - 3a. Claude uses a built-in read-only action, such as reading or searching files: it runs without a card. A shell command always gets a card, even a harmless one such as `ls`.
-- 3b. The approval mode is Accept edits and Claude wants to change a file: the change is made without a card and the flow continues at step 6.
-- 3c. The approval mode is Plan: Claude replies with a proposal and nothing is changed.
+- 3b. The approval mode is Accept edits and Claude wants to change a file: the change is made without a card and the flow continues at step 6. A file outside the project folder, or one that can make programs run, such as a file in `.git`, `.claude` or `.vscode`, still gets a card.
+- 3c. The approval mode is Plan: Claude replies with a proposal and changes no files. If it wants to run a command to look around, that still gets a card.
 - 3d. A hook or a deny rule in the Claude settings blocks the action: a card can still appear, but the action does not run, even if the user approves it, and the page shows that it was blocked.
 - 3e. Claude has a question for the user: the flow continues with UC-006, and then at step 7.
 - 5a. The user declines: the action does not run, the card is marked as declined, and Claude stops and waits for the next prompt. Queued input gets its turn next.
@@ -155,7 +155,7 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018, FR-020, FR-021, 
 - BR-028: Snapping never makes part of a message unreachable, and it only follows the user's own scrolling. The one exception is following a message while it is being written (BR-033). Rationale: FR-020 and BR-026, long replies must stay readable and new content must not make the list jump.
 - BR-029: The list holds the user at the top or bottom of a long message only if they have scrolled freely inside it since arriving there, or the list has followed it there. The time in place starts with the first movement that can no longer move the list, and the part where a touchpad swipe slows down by itself does not count. Only the time matters, not the force or distance. Rationale: FR-020, the hold prevents leaving by accident and must not take effort when leaving on purpose.
 - BR-030: There is exactly one divider between two neighboring messages, and none above the first or below the last. Rationale: FR-021.
-- BR-031: Exactly one message has the focus, starting with the newest. A new message takes the focus only if the newest message had it and the list is at its top or follows that message; otherwise the focus stays where it is. "Jump to newest" also moves the focus there. Rationale: FR-020 and BR-026, the focus shows where the user is reading.
+- BR-031: Exactly one message has the focus, starting with the newest. A new message takes the focus only if the newest message had it and the list is at its top or at the end of that message; otherwise the focus stays where it is. "Jump to newest" also moves the focus there. Rationale: FR-020 and BR-026, the focus shows where the user is reading.
 - BR-032: The focus never decides which request is answered. Ctrl+Enter and Esc always answer the waiting card that shows those keys. Rationale: BR-010, scrolling must not change what gets approved.
 - BR-033: The list follows a message only while that message is being written and has the focus, and never after the user has scrolled away from its end. Rationale: FR-025 and BR-026, following must not take away what the user is reading.
 - BR-034: Nothing from a menu of suggestions or starting options is sent before the user sends it. Rationale: FR-023 and FR-024, a prompt can make Claude act, so choosing one by accident must be harmless.

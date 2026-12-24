@@ -156,7 +156,7 @@ Commands that control the Claude CLI itself, such as `/config` or `/help`, are o
 Rationale: the approval mode, model and effort have their own controls; the rest is not needed for everyday work.
 
 ### C-010 The Claude settings are never changed
-The app reads the Claude settings but never writes to them. Its own settings live in `~/.unshrimp/settings.json`.
+The app reads the Claude settings but never writes to them. Its own settings live in `~/.unshrimp/settings.json`. Long output of typed commands, which Claude may want to read (FR-008), is kept in `~/.unshrimp/outputs` for 30 days.
 Rationale: a choice made here would otherwise become the default in the Claude CLI too, and a mistake in that file could break the user's hooks and permission rules.
 
 ### C-011 The Claude CLI is the reference
@@ -170,6 +170,12 @@ Deliberate differences from the CLI:
 - **Scrolling moves from message to message.** The CLI leaves scrolling to the terminal, which moves freely (FR-020).
 - **A suggested prompt is never sent with one key.** In the CLI, Enter in an empty input sends the suggestion at once. Here it only fills the input, because a prompt can make Claude act (FR-023).
 - **Text the user was typing is kept safe from a question.** The page sets it aside while the question is open and ignores keys that were still being typed when the question appeared (FR-022).
+- **Claude cannot leave its own commands running in the background.** In the CLI it can. Here a command of Claude runs until it ends or is stopped, so nothing keeps running unnoticed. Only the user can move a typed command to the background (FR-016).
+- **Accept edits asks for more files.** Files outside the project folder and files that can make programs run, such as those in `.git`, `.claude` and `.vscode`, still get a card (FR-006).
+
+Limits of this version:
+- **Typed commands do not load the PowerShell profile.** After a command is stopped or moved to the background, later commands run in a new shell. It keeps the folder and the environment variables, but not PowerShell's own variables such as `$name` (FR-003).
+- **A reopened session shows less about old commands.** A successful command of Claude is marked as ended, without its exit code, and very long output is shown as the preview that Claude got. The rest is not stored with the session (FR-010).
 
 ## Glossary
 
@@ -181,7 +187,7 @@ Deliberate differences from the CLI:
 - **Approval mode**: the setting that decides which of Claude's actions need the user's approval.
 - **Ask first**: the default approval mode, described in C-004.
 - **Accept edits**: approval mode in which Claude's file changes run without asking, while its commands still ask.
-- **Plan**: approval mode in which Claude reads and proposes, but changes nothing.
+- **Plan**: approval mode in which Claude reads and proposes, but changes no files. If it wants to run a command, it still asks.
 - **Effort**: how much work Claude puts into an answer. Higher levels are slower and use more tokens.
 - **Queued input**: a prompt or typed command sent while something was running, whose turn has not come yet.
 - **Focused message**: the message the user has scrolled to. It has a slightly lighter background and an orange bar along its left edge.

@@ -956,6 +956,32 @@ BR-031
 - When Claude asks to run `echo hi`, the user approves, and Claude continues the same reply
 - Then the card gets the focus with its top at the top of the list, and after the approval the list shows the end of the growing reply again and follows it
 
+## TS-074 Accept edits still asks for sensitive files
+
+### Covers
+UC-003, alternative flow 3b
+
+### Proves
+BR-010
+
+### Scenario
+- Given the approval mode is Accept edits and the project folder is `C:\demo`
+- When Claude wants to change `C:\demo\notes.txt`, then `C:\demo\.git\config`, and then `C:\other\notes.txt`
+- Then the first file changes without a card, and a card appears for each of the other two before anything changes
+
+## TS-075 A command in Plan still needs approval
+
+### Covers
+UC-003, alternative flow 3c
+
+### Proves
+BR-010
+
+### Scenario
+- Given the approval mode is Plan
+- When Claude wants to run `npm test` to look around
+- Then a card appears and the command does not run before the user approves it
+
 ## Open questions
 
 - [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-038, TS-040, TS-043 and TS-069) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050, TS-052 to TS-056, TS-058 to TS-061, TS-063 and TS-071 to TS-073) are checked by hand in a real browser, because the automated page tests do not scroll.
