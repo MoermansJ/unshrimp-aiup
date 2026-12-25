@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, isScannable, scanFiles } from "../shared/ast-grep.mjs";
 import { check, statusOf } from "../shared/check-document.mjs";
-import { keepLog, keepScan } from "../shared/own-folder.mjs";
+import { keepLog, keepScans } from "../shared/own-folder.mjs";
 
 const SHOWN_LINES = 30;
 const APPROVED = ["approved", "finished"];
@@ -30,20 +30,20 @@ export function scanChanges(projectDir, git, stage, sessionId) {
   const files = git.changedSince(stage.commits.before).filter(isScannable);
   let found;
   try {
-    found = files.length === 0 ? [] : scanFiles(projectDir, files.map((file) => join(git.folder, file)));
+    found = files.length === 0 ? [] : scanFiles(projectDir, files.map((file) => join(git.folder, file))).findings;
   } catch (error) {
     return { isPassed: false, output: `ast-grep could not run: ${error.message}` };
   }
   const isIn = (file) => (finding) => finding.file.replaceAll("\\", "/").endsWith(join(git.folder, file).replaceAll("\\", "/"));
-  for (const file of files) {
+  const scans = files.map((file) => {
     const own = found.filter(isIn(file));
-    keepScan({
-      sessionId,
+    return {
       file,
       findings: own.map(({ ruleId, text }) => ({ rule: ruleId, text })),
       log: own.map(describe).join("\n\n") || "No violations.",
-    });
-  }
+    };
+  });
+  if (scans.length > 0) keepScans(sessionId, scans);
   const count = `${found.length} violation${found.length === 1 ? "" : "s"} in ${files.length} scanned files`;
   return { isPassed: found.length === 0, output: [count, ...found.map(describe)].join("\n\n"), summary: count };
 }

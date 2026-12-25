@@ -15,7 +15,7 @@ A lightweight AIUP routine template: a feature skill, a status hook, and referen
 4. Approve each document yourself by changing its front matter `status: draft` to `status: approved` — the agent never approves its own work, unless explicitly instructed by the reviewer.
 5. Once all three are approved, the agent implements one layer at a time (contract, service, persistence, presentation), stopping for review after each layer, then sets all three documents to `finished` once the scenarios pass.
 6. A hook (`.claude/hooks/aiup-status/aiup-status.mjs`, registered in `.claude/settings.json`) reruns on every message and reports the current status, the next step, and any structural warnings, so the agent can't drift from the routine over a long conversation.
-7. A `PostToolUse` hook (`.claude/hooks/ast-grep-scan/`) scans every `.ts`/`.tsx` file right after it's written or edited, using the rules in `.claude/ast-grep/`, reports violations back in the same turn, and keeps every result, also a clean one, in `~/.unshrimp`.
+7. A `Stop` hook (`.claude/hooks/ast-grep-scan/`) scans the `.ts`/`.tsx` files that were written or edited, once at the end of the turn, using the rules in `.claude/ast-grep/`. A violation goes back to the agent, which then continues instead of stopping. Every result, also a clean one, is kept in `~/.unshrimp`.
 
 ## Stages
 
