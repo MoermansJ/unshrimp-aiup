@@ -904,19 +904,6 @@ BR-034
 - When the user presses Enter in the empty input, adds " again" and presses Enter
 - Then after the first Enter the input contains "run the tests" and nothing is sent, and after the second Enter "run the tests again" is sent and the suggestion is gone
 
-## TS-070 An empty session offers starting options
-
-### Covers
-UC-001, alternative flow 3a
-
-### Proves
-BR-034
-
-### Scenario
-- Given the start screen is shown
-- When the user chooses a fresh session, chooses "Run a command with !" and types "dir"
-- Then the three starting options are shown at first, the input contains `!` after choosing one, nothing has been sent, and the options are gone
-
 ## TS-071 The list follows a reply that grows past the bottom
 
 ### Covers

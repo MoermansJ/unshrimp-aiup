@@ -103,10 +103,6 @@ Rationale: requested by the reviewer. The card follows Draft 3 of the design, an
 As a user, I want to see a suggestion for my next prompt after Claude's reply, such as `> run the tests`, so that I know how I could go on. Choosing it puts it in the input, where I can change it before sending.
 Rationale: requested by the reviewer. The Agent SDK predicts at most one prompt per reply, at almost no extra cost, and sometimes none. Several suggestions would need an extra request to Claude after each reply.
 
-### FR-024 Starting options in an empty session
-As a user, I want an empty session to offer a few starting options, so that I can see what the app can do: "Explain this project", "Suggest what to work on next" and "Run a command with !".
-Rationale: requested by the reviewer. The options are fixed, so they cost nothing and appear at once. Continuing an earlier session is not among them, because the start screen already offers it (FR-009).
-
 ### FR-025 Follow a message while it is being written
 As a user, I want the list to scroll along when the message being written reaches the bottom of the list, so that I always see the newest line without scrolling. As soon as I scroll up, the list stops following, so that I can read in peace.
 Rationale: requested by the reviewer. A terminal does the same with output that arrives.
@@ -198,7 +194,7 @@ Limits of this version:
 - **Long message**: a message that is taller than the visible part of the list.
 - **One scroll**: one continuous movement of the mouse wheel, touchpad or finger, including the part where it slows down by itself, or one press of a scrolling key.
 - **Scrolling in place**: scrolling on in the same direction while the list is held at the top or bottom of a long message, so that nothing moves.
-- **Menu**: a list of options marked with `>`, used for Claude's questions, the suggested prompt and the starting options.
+- **Menu**: a list of options marked with `>`, used for Claude's questions and the suggested prompt.
 - **Loopback address**: the network address a machine uses to reach itself (`127.0.0.1`); other devices cannot connect to it.
 - **Origin**: the address of the web page that opens a connection, reported by the browser.
 
@@ -219,5 +215,6 @@ Limits of this version:
 - [x] What counts as one message when snapping (FR-020)? Answer: a reply together with the prompt beneath it is one stop, and an approval card or a typed command's block is a stop of its own. If prompts were stops too, every other scroll would move by only a line or two.
 - [x] Where does a long message stop when scrolling up to it (FR-020)? Answer: with its bottom at the bottom of the list, just above the fade, so that its last line is readable. Moving up past it therefore means scrolling through it, and its top then holds as usual.
 - [x] What ends the hold at the edge of a long message (FR-020)? Answer: scrolling in place for 400 ms. This replaces two separate scrolls within a second, which took too much force. The time is a first choice, to be adjusted after trying it.
-- [x] Where do the options and suggestions come from? Answer: Claude's questions bring their own options (FR-022), the Agent SDK predicts one next prompt per reply (FR-023), and the starting options are fixed (FR-024).
+- [x] Should an empty session offer fixed starting options, such as "Explain this project"? Answer: no. They were built as FR-024 and removed again at the reviewer's request. An empty session shows only the input.
+- [x] Where do the options and suggestions come from? Answer: Claude's questions bring their own options (FR-022), and the Agent SDK predicts one next prompt per reply (FR-023).
 - [x] Which way does the list follow a growing reply, now that the newest message is at the top (FR-025)? Answer: a short reply grows downward without the list moving. Once its message reaches the bottom of the list, the list keeps the end of that message there, just above the fade. The prompt that belongs to the reply stays visible beneath it.

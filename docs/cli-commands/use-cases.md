@@ -14,7 +14,7 @@ User
 Choose between a fresh session and an earlier one, and get to a session that is ready for input.
 
 ### Covers
-FR-007, FR-009, FR-010, FR-011, FR-012, FR-017, FR-018, FR-019, FR-024
+FR-007, FR-009, FR-010, FR-011, FR-012, FR-017, FR-018, FR-019
 
 ### Preconditions
 - The server is running and was started from the project folder.
@@ -30,7 +30,7 @@ FR-007, FR-009, FR-010, FR-011, FR-012, FR-017, FR-018, FR-019, FR-024
 - 1a. Something other than the app's own page tries to connect: the server refuses the connection before reading any message.
 - 1b. In the open session Claude is working, a command is running or a request is waiting for approval: the page asks for confirmation before leaving it. If the user confirms, everything that is running stops, the request is declined, queued input is dropped and the start screen appears. If the user cancels, the session stays open and nothing changes.
 - 2a. The project has no earlier sessions: the start screen says so and shows only the button for a fresh session.
-- 3a. The user chooses a fresh session: the page opens an empty session, shows the starting options as a menu beneath the input, and continues at step 5. Choosing an option puts its text in the input: "Run a command with !" puts only the `!` there. The options disappear when the user types something or sends the first input.
+- 3a. The user chooses a fresh session: the page opens an empty session and continues at step 5.
 - 4a. The earlier session cannot be read: the page says so and stays on the start screen.
 - 5a. The remembered model is no longer available: the page uses the model from the Claude settings and says so.
 
@@ -161,7 +161,7 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018, FR-020, FR-021, 
 - BR-031: Exactly one message has the focus, starting with the newest. A new message takes the focus only if the newest message had it and the list is at its top or at the end of that message; otherwise the focus stays where it is. "Jump to newest" also moves the focus there. Rationale: FR-020 and BR-026, the focus shows where the user is reading.
 - BR-032: The focus never decides which request is answered. Ctrl+Enter and Esc always answer the waiting card that shows those keys. Rationale: BR-010, scrolling must not change what gets approved.
 - BR-033: The list follows a message only while that message is being written and has the focus, and never after the user has scrolled away from its end. Rationale: FR-025 and BR-026, following must not take away what the user is reading.
-- BR-034: Nothing from a menu of suggestions or starting options is sent before the user sends it. Rationale: FR-023 and FR-024, a prompt can make Claude act, so choosing one by accident must be harmless.
+- BR-034: A suggested prompt is never sent before the user sends it. Rationale: FR-023, a prompt can make Claude act, so choosing one by accident must be harmless.
 
 ## UC-004 Switch the approval mode
 
