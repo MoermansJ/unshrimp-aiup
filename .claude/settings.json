@@ -3,15 +3,14 @@
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/aiup-status/aiup-status.mjs" }
+          { "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/aiup-status/aiup-status.mjs\"" }
         ]
       }
     ],
-    "PostToolUse": [
+    "Stop": [
       {
-        "matcher": "Write, Edit",
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/ast-grep-scan/ast-grep-scan.mjs" }
+          { "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/ast-grep-scan/ast-grep-scan.mjs\"" }
         ]
       }
     ]

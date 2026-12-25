@@ -1,0 +1,18 @@
+{
+  "unshrimp": {
+    "Typecheck": [
+      "npm run typecheck",
+      "cd client && npx tsc -b"
+    ],
+    "Tests": [
+      "npm test",
+      "npm run test:client",
+      "cd client && npm run lint"
+    ]
+  },
+  "unshrimp-aiup": {
+    "Tests": [
+      "node --test \".claude/**/*.test.mjs\""
+    ]
+  }
+}

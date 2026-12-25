@@ -4,3 +4,10 @@ severity: error
 rule:
   kind: comment
 message: No comments in generated code.
+---
+id: no-comments-tsx
+language: Tsx
+severity: error
+rule:
+  kind: comment
+message: No comments in generated code.

@@ -1,0 +1,91 @@
+{
+  "feature": "session-timeline",
+  "stages": [
+    {
+      "id": "session-timeline-1",
+      "name": "Page",
+      "isAdHoc": false,
+      "status": "finished",
+      "repository": "unshrimp",
+      "startedFrom": [
+        "requirements.md",
+        "use-cases.md",
+        "test-scenarios.md"
+      ],
+      "startedAt": "2026-12-25T17:23:08.260Z",
+      "checks": [
+        {
+          "name": "ast-grep",
+          "result": "passed",
+          "tree": "c34ed64972e49e1e31f6fd29687d3da4d3cbfa4621b982ae68c012ae62d9b943"
+        },
+        {
+          "name": "Typecheck",
+          "result": "passed",
+          "tree": "c34ed64972e49e1e31f6fd29687d3da4d3cbfa4621b982ae68c012ae62d9b943"
+        },
+        {
+          "name": "Tests",
+          "result": "passed",
+          "tree": "c34ed64972e49e1e31f6fd29687d3da4d3cbfa4621b982ae68c012ae62d9b943"
+        },
+        {
+          "name": "Reviewed",
+          "result": "passed",
+          "tree": "c34ed64972e49e1e31f6fd29687d3da4d3cbfa4621b982ae68c012ae62d9b943"
+        }
+      ],
+      "sessions": [
+        "5aef8d80-a168-4c54-9685-4e953ad9e158"
+      ],
+      "commits": {
+        "before": "1f932a97ab29cd1986cc88725adf54a0bfa6e0f5",
+        "after": "c5ca6d95adc168e97df3e40d501866992db83ce1"
+      },
+      "review": {
+        "sessionId": "5aef8d80-a168-4c54-9685-4e953ad9e158",
+        "turnId": "62c6da77-161d-490e-98bc-4a2c618c310f"
+      },
+      "finishedAt": "2026-12-25T19:02:58.463Z"
+    },
+    {
+      "id": "session-timeline-2",
+      "name": "Close the feature",
+      "isAdHoc": false,
+      "status": "finished",
+      "repository": "unshrimp-aiup",
+      "scope": "docs/session-timeline",
+      "documents": [
+        "requirements",
+        "use-cases",
+        "test-scenarios"
+      ],
+      "startedFrom": [],
+      "startedAt": "2026-12-25T19:03:03.977Z",
+      "checks": [
+        {
+          "name": "Structure",
+          "result": "passed",
+          "tree": "d7871225de2b3f6c1ee07c8150c968b459508ea6e5cdd01f5bc515145f0fbf9d"
+        },
+        {
+          "name": "Approved",
+          "result": "passed",
+          "tree": "d7871225de2b3f6c1ee07c8150c968b459508ea6e5cdd01f5bc515145f0fbf9d"
+        }
+      ],
+      "sessions": [
+        "5aef8d80-a168-4c54-9685-4e953ad9e158"
+      ],
+      "commits": {
+        "before": "2a42584ee48ca5c5938cbdaeb1baeb48539a2ac3",
+        "after": "f2b47017877f40163423dee18b0330b2ef175fc8"
+      },
+      "review": {
+        "sessionId": "5aef8d80-a168-4c54-9685-4e953ad9e158",
+        "turnId": "62c6da77-161d-490e-98bc-4a2c618c310f"
+      },
+      "finishedAt": "2026-12-25T19:03:14.650Z"
+    }
+  ]
+}
