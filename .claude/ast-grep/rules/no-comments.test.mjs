@@ -63,6 +63,21 @@ test("flags a /** */ JSDoc comment", () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("flags a comment in a .tsx file, also inside the markup (TS-047)", () => {
+  const dir = makeFixture();
+  const result = scan(dir, "button.tsx", "export const Button = () => <p>{/* later */}</p>;\n");
+  assert.equal(result.status, 1);
+  assert.match(result.output, /no-comments/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("passes a .tsx file with no comments at all", () => {
+  const dir = makeFixture();
+  const result = scan(dir, "clean.tsx", 'export const Link = () => <a href="https://example.com">{"// text"}</a>;\n');
+  assert.equal(result.status, 0);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test("passes a file with no comments at all", () => {
   const dir = makeFixture();
   const result = scan(dir, "clean.ts", "export const x = 1;\n");

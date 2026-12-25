@@ -1,46 +1,42 @@
 import { existsSync, readFileSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { configOf, describe, isScannable, scanFiles } from "../../scripts/shared/ast-grep.mjs";
+import { keepScan, removeOld } from "../../scripts/shared/own-folder.mjs";
+import { shorten } from "../../scripts/shared/repositories.mjs";
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const filePath = input?.tool_input?.file_path;
-
-if (!filePath || !/\.tsx?$/.test(filePath)) {
-  process.exit(0);
-}
-
 const projectDir = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const sgconfig = `${projectDir}/.claude/ast-grep/sgconfig.yml`;
 
-if (!existsSync(sgconfig)) {
+if (!filePath || !isScannable(filePath) || !existsSync(configOf(projectDir))) {
   process.exit(0);
 }
 
-const npxBin = process.platform === "win32" ? "npx.cmd" : "npx";
-const command = [
-  npxBin,
-  "--yes",
-  "--package=@ast-grep/cli",
-  "--",
-  "ast-grep",
-  "scan",
-  "--config",
-  JSON.stringify(sgconfig),
-  JSON.stringify(filePath),
-].join(" ");
+let found;
+try {
+  found = scanFiles(projectDir, [filePath]);
+} catch (error) {
+  process.stderr.write(`ast-grep-scan failed to run: ${error.message}\n`);
+  process.exit(2);
+}
+
+const report = found.map(describe).join("\n\n");
 
 try {
-  execSync(command, { stdio: ["ignore", "pipe", "pipe"] });
-  process.exit(0);
-} catch (error) {
-  if (error.status === null) {
-    process.stderr.write(`ast-grep scan failed to run: ${error.message}\n`);
-    process.exit(2);
+  if (input.session_id) {
+    keepScan({
+      sessionId: input.session_id,
+      stepId: input.tool_use_id,
+      file: shorten(projectDir, filePath),
+      findings: found.map(({ ruleId, text }) => ({ rule: ruleId, text })),
+      log: report || "No violations.",
+    });
   }
-  const output = [error.stdout, error.stderr]
-    .filter(Boolean)
-    .map((chunk) => chunk.toString())
-    .join("\n")
-    .trim();
-  process.stderr.write(`ast-grep findings for ${filePath}:\n${output}\n`);
+  removeOld();
+} catch (error) {
+  process.stderr.write(`The result of the scan could not be kept: ${error.message}\n`);
+}
+
+if (found.length > 0) {
+  process.stderr.write(`ast-grep findings for ${filePath}:\n${report}\n`);
   process.exit(2);
 }

@@ -45,9 +45,18 @@ function writeFeature(dir, feature, status = "draft", overrides = {}) {
   }
 }
 
-function runStatus(cwd) {
-  return execFileSync("node", [scriptPath], { cwd, encoding: "utf8" }).trim();
+function runStatus(projectDir, cwd = projectDir) {
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: projectDir };
+  return execFileSync("node", [scriptPath], { cwd, env, encoding: "utf8" }).trim();
 }
+
+test("the status is the same from another folder (TS-051, C-009)", () => {
+  const dir = makeFixture();
+  writeFeature(dir, "dummy", "draft");
+  assert.equal(runStatus(dir, join(dir, "docs", "dummy")), runStatus(dir));
+  assert.match(runStatus(dir), /Feature dummy/);
+  rmSync(dir, { recursive: true, force: true });
+});
 
 test("a missing docs/ directory reports a distinct warning, not the idle message", () => {
   const dir = makeFixture();
