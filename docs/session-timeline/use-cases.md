@@ -1,6 +1,6 @@
 ---
 feature: session-timeline
-status: approved
+status: finished
 ---
 
 # Use cases: Session timeline — look back at how a feature was built, stage by stage
