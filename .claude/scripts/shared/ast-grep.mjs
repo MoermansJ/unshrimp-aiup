@@ -33,10 +33,10 @@ export function describe({ severity, ruleId, message, file, range, lines, text }
 
 function run(config, files) {
   const args = ["--yes", "--package=@ast-grep/cli", "--", "ast-grep", "scan", "--json=compact", "--config", config, ...files];
-  const quoted = isWindows ? args.map((arg) => (/[^\w@./\\:=-]/.test(arg) ? `"${arg}"` : arg)) : args;
+  const quoted = args.map((arg) => (/[^\w@./\\:=-]/.test(arg) ? `"${arg}"` : arg));
   let output;
   try {
-    output = execFileSync(isWindows ? "npx.cmd" : "npx", quoted, {
+    output = execFileSync(isWindows ? ["npx.cmd", ...quoted].join(" ") : "npx", isWindows ? [] : args, {
       shell: isWindows,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
