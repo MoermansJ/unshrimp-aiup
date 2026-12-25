@@ -579,18 +579,20 @@ BR-023
 - When the reviewer asks "what is a hook?", and then "add a missing test first", for which the agent starts the ad hoc stage "Missing test"
 - Then the first question appears in no stage, and the second message is the first turn of "Missing test"
 
-## TS-045 A violation that is fixed at once still counts
+## TS-045 A violation that is fixed after the report still counts
 
 ### Covers
-UC-005, main flow; UC-005, alternative flow 2a
+UC-005, main flow; UC-005, alternative flows 1a, 2a and 3a
 
 ### Proves
 BR-019
 
 ### Scenario
 - Given an ongoing code stage without violations
-- When the agent writes `price.ts` with a comment on line 1, and then removes the comment
-- Then the turn shows two scans, "1 violation" and "no violations", and the turn and the stage both show "1 violation"
+- When the agent writes `price.ts` with a comment on line 1 and `tax.ts` without one, ends its turn, gets the report, removes the comment and ends its turn again
+- Then the turn shows two scans, "2 files" with "1 violation" and `price.ts` with "no violations", and the turn and the stage both show "1 violation"
+- And if the agent had removed the comment before the end of its turn, there would be one scan with "no violations" and nothing to count
+- And if the agent had changed nothing after the report, its turn would have ended with the violation still counted
 
 ## TS-046 A violation that stays is counted once, and one that comes back again
 
@@ -602,7 +604,7 @@ BR-020
 
 ### Scenario
 - Given `price.ts` contains the comment `// tax`, which was counted once
-- When the agent adds a line above it, then removes the comment, and then adds `// tax` again
+- When the agent adds a line above it in one turn, removes the comment in the next, and adds `// tax` again in the one after
 - Then the first scan does not raise the count, and the last one raises it to 2
 
 ## TS-047 A comment in a page component is found
@@ -615,21 +617,22 @@ BR-019
 
 ### Scenario
 - Given an ongoing code stage
-- When the agent writes `button.tsx` with the comment `{/* later */}`
+- When the agent writes `button.tsx` with the comment `{/* later */}` and ends its turn
 - Then the hook reports it to the agent, and the step shows "1 violation"
 
 ## TS-048 A file that was not scanned is never called clean
 
 ### Covers
-UC-005, alternative flow 2b
+UC-005, alternative flows 2b and 2d
 
 ### Proves
 BR-021
 
 ### Scenario
 - Given ast-grep cannot be started
-- When the agent writes `price.ts` and runs the checks of the stage
-- Then the step shows "not scanned", and the ast-grep check does not pass
+- When the agent writes `price.ts`, runs the checks of the stage and ends its turn
+- Then the change shows "not scanned" as soon as the turn is over, and the ast-grep check does not pass
+- And if the reviewer had interrupted the turn instead, `price.ts` would be scanned at the end of the next turn and no longer show "not scanned"
 
 ## TS-049 A result that cannot be kept does not stop the hook
 
@@ -641,7 +644,7 @@ BR-021
 
 ### Scenario
 - Given the folder `~/.unshrimp` cannot be written to
-- When the agent writes `price.ts` with a comment
+- When the agent writes `price.ts` with a comment and ends its turn
 - Then the agent still gets the report of the violation, and the step shows "not scanned" or the violation from the session, but never "no violations"
 
 ## TS-050 Code changed by a command is scanned by the checks
@@ -667,7 +670,7 @@ BR-021
 
 ### Scenario
 - Given a session of the AIUP repository that has moved to the folder `docs/checkout`
-- When the reviewer sends a message and the agent writes `price.ts`
+- When the reviewer sends a message, and the agent writes `price.ts` and ends its turn
 - Then `aiup-status` prints the status as usual, and the scan of `price.ts` is kept
 
 ## TS-052 Scan results and logs stay on this computer, for 30 days

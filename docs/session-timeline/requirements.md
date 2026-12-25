@@ -28,7 +28,7 @@ As a reviewer, I want the turns of a stage numbered from first to last, each wit
 Rationale: my own message, such as "yes", does not say what happened in the turn.
 
 ### FR-006 See every step of a turn
-As a reviewer, I want an open turn to show my message and then everything the agent did, in order, so that I can see how it got to the result. A file that was read shows its path. A changed file shows its path and the number of lines added and removed. A command shows the command and its exit code. A hook shows its name with the label "hook", and its result. Any other tool shows its name and what it was used on.
+As a reviewer, I want an open turn to show my message and then everything the agent did, in order, so that I can see how it got to the result. A file that was read shows its path. A changed file shows its path and the number of lines added and removed. A command shows the command and its exit code. A hook shows its name with the label "hook", its exit code if it is known, and its result. A scan also shows which files it covered, and its log says what was run and which rules were checked. Any other tool shows its name and what it was used on.
 Rationale: today the page leaves out everything the agent only read or searched, and all hooks.
 
 ### FR-007 Open a step for its diff or log
@@ -131,7 +131,7 @@ Rationale: a file changed by a shell command has no diff of its own and is not s
 - **Step**: one thing that ran in a turn: reading or changing a file, a command, a hook or another tool.
 - **Check**: something that has to be in order before a stage is finished (FR-004).
 - **Violation**: one place in a file where ast-grep found that a code rule was broken.
-- **Hook**: a script that Claude Code runs by itself, such as `aiup-status` for every message and `ast-grep-scan` after a file change.
+- **Hook**: a script that Claude Code runs by itself, such as `aiup-status` for every message and `ast-grep-scan` at the end of a turn.
 - **Record**: the file in the AIUP repository that describes the stages of one feature (C-003).
 - **AIUP repository**: `unshrimp-aiup`, with the documents and the routine.
 - **Source repository**: `unshrimp`, with the code.

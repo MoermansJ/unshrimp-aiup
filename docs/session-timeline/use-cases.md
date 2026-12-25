@@ -191,16 +191,19 @@ FR-013, FR-006, FR-012
 - A code stage is ongoing.
 
 ### Main flow
-1. The agent writes or edits a `.ts` or `.tsx` file.
-2. The `ast-grep-scan` hook scans the file and keeps the result on this computer, together with the session and the step it belongs to.
-3. The hook reports the violations to the agent.
-4. The agent fixes them, and the hook scans the file again.
-5. The page shows each scan as a step after the change, with its number of violations, and adds new violations to the count of the turn and the stage.
+1. The agent writes or edits `.ts` or `.tsx` files and ends its turn.
+2. The `ast-grep-scan` hook scans all files that changed since its previous scan, and keeps the result on this computer, together with the session.
+3. The hook reports the violations to the agent, which continues its turn.
+4. The agent fixes them and ends its turn again, and the hook scans those files again.
+5. The page shows each scan as one step of the turn, with its files and its number of violations, and adds new violations to the count of the turn and the stage.
 
 ### Alternative flows
-- 2a. The file is clean: the hook keeps a result with zero violations, and the step shows "no violations".
-- 2b. The scan could not run, or its result was not kept: the step shows "not scanned", and the ast-grep check of the stage cannot pass on it.
+- 1a. The agent adds a violation and removes it before the end of the turn: no scan sees it, and it is not counted.
+- 2a. The files are clean: the hook keeps a result with zero violations, and the step shows "no violations".
+- 2b. The scan could not run, or its result was not kept: as soon as the turn is over, the change shows "not scanned", and the ast-grep check of the stage cannot pass on it.
 - 2c. The result cannot be written: the hook still reports the violations to the agent as before.
+- 2d. The reviewer interrupted the turn, so that the hook did not run: the changes are scanned at the end of the next turn.
+- 3a. The agent changes nothing after the report: the hook lets the turn end. The violation stays counted, and the ast-grep check of the stage cannot pass.
 - 4a. The agent does not fix the violation before the next scan: that scan shows it again, but it is not counted again.
 - 4b. A violation was fixed and comes back later: it is counted again.
 - 5a. A code file was changed by a command and not by the tools for writing and editing: the hook does not see it. The checks of the stage (UC-004, step 3) scan every changed file and count what they find.
@@ -209,7 +212,7 @@ FR-013, FR-006, FR-012
 - Every scan has a result, or is shown as not done.
 
 ### Business rules
-- BR-019: A violation counts from the moment it is found, also when it is fixed in the same turn. Rationale: FR-013.
+- BR-019: A violation counts from the moment a scan finds it, also when it is fixed in the same turn. Rationale: FR-013.
 - BR-020: Two findings are the same violation if the rule, the file and the offending text are the same and the violation was there in the previous scan of that file. Rationale: line numbers move when a file is edited.
 - BR-021: "No violations" is shown only if a scan ran and found nothing. Rationale: FR-013, a missing result proves nothing.
 - BR-022: Scan results and logs are kept in `~/.unshrimp` and never in a repository. Rationale: C-002.
@@ -219,3 +222,4 @@ FR-013, FR-006, FR-012
 
 - [x] What happens to a turn in which no stage is ongoing, for example a question between two stages? Answer: the view does not show it, and the routine requires an ad hoc stage as soon as the agent wants to change something outside a stage (BR-023).
 - [x] How long are scan results and logs kept in `~/.unshrimp`? Answer: 30 days, like the sessions (BR-024).
+- [x] When does the ast-grep hook run? Answer: once at the end of a turn, and no longer after every change, as asked by the reviewer while trying the page.
