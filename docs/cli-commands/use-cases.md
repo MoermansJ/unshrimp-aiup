@@ -124,6 +124,9 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018, FR-020, FR-021, 
 - 3c. The approval mode is Plan: Claude replies with a proposal and changes no files. If it wants to run a command to look around, that still gets a card.
 - 3d. A hook or a deny rule in the Claude settings blocks the action: a card can still appear, but the action does not run, even if the user approves it, and the page shows that it was blocked.
 - 3e. Claude has a question for the user: the flow continues with UC-006, and then at step 7.
+- 3f. The approval mode is Auto and the safety check lets the action through: it runs without a card and the flow continues at step 6. Changes to ordinary files in the project folder need no approval either.
+- 3g. The approval mode is Auto and the safety check blocks the action, or gives no verdict: the action does not run, the page shows it as blocked with the reason if there is one, and Claude is told and continues in another way.
+- 3h. The approval mode is Auto and the decision is left to the user, for example after several blocks in a row or when the safety check is not available: a card appears and the flow continues at step 4.
 - 5a. The user declines: the action does not run, the card is marked as declined, and Claude stops and waits for the next prompt. Queued input gets its turn next.
 - 5b. The page is closed or loses its connection before the user answers: the request counts as declined and Claude stops.
 - 7a. Claude asks for another action: the flow continues at step 3.
@@ -145,7 +148,7 @@ FR-002, FR-004, FR-005, FR-007, FR-008, FR-012, FR-013, FR-018, FR-020, FR-021, 
 
 ### Business rules
 - BR-010: An action that needs approval never runs before the user approves that specific action. Rationale: FR-005 and C-005.
-- BR-011: Nothing in the Claude settings on the machine can approve an action, including rules and hooks; they can still block one. Rationale: C-003, this went wrong before PR #1.
+- BR-011: Nothing in the Claude settings on the machine can approve an action, including rules and hooks; they can still block one. In Auto this holds only for "always allow" rules for shell commands. Rationale: C-003, this went wrong before PR #1.
 - BR-012: One approval covers one action; the next action asks again. Rationale: Ask first has no "always allow".
 - BR-013: Claude receives typed commands and their output with the user's next prompt, not before, and the page shows that they are shared. Rationale: FR-008, output can contain secrets, so the user must know when it leaves the machine.
 - BR-018: Prompts and typed commands share one queue and are handled in the order they were sent. Queued input never counts as an answer to a waiting request. Rationale: FR-013 and C-005.
@@ -176,13 +179,15 @@ FR-006
 
 ### Main flow
 1. The user opens the approval mode control, which shows the current mode.
-2. The page shows Ask first, Accept edits and Plan, each with a short explanation.
+2. The page shows Ask first, Accept edits, Plan and Auto, each with a short explanation.
 3. The user selects a mode.
 4. The page shows the new mode, and Claude's next request follows it.
 
 ### Alternative flows
+- 2a. Auto is not available, because the current model does not support it or the Claude settings turn it off: the page shows Auto as unavailable with the reason, and it cannot be selected.
 - 3a. A request is already waiting for approval: its card stays and still needs an answer; the new mode applies to later requests.
 - 4a. The server cannot change the mode: the page says so and keeps showing the mode that is really active.
+- 4b. Auto is active and stops being available, for example because the user switches to a model that does not support it: the mode becomes Ask first and the page says why.
 
 ### Postconditions
 - The mode shown on the page is the mode the server applies.
@@ -191,6 +196,9 @@ FR-006
 - BR-014: Only the user changes the approval mode; Claude cannot. Rationale: otherwise Claude could approve its own actions.
 - BR-015: In Accept edits, Claude's commands still ask for approval. Rationale: a command can do far more than change files in the project.
 - BR-016: Changing the mode never approves a request that is already waiting. Rationale: C-005, only a direct answer counts as consent.
+- BR-037: In Auto, every command and file change that runs without a card is shown in the conversation, and so is every action that was blocked. Rationale: FR-006, the user must be able to see afterward what Claude did.
+- BR-038: In Auto, an action that the safety check blocks or gives no verdict on never runs unless the user approves it on a card. Rationale: a missing verdict must not count as consent, as in C-005.
+- BR-039: If Auto stops being available, the mode always becomes Ask first. This is the only mode change that the user does not make directly. Rationale: BR-014 and C-004, the app may only ever become stricter by itself.
 
 ## UC-005 Switch the model or effort
 

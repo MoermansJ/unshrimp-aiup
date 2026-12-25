@@ -982,6 +982,84 @@ BR-010
 - When Claude wants to run `npm test` to look around
 - Then a card appears and the command does not run before the user approves it
 
+## TS-076 Auto changes files and runs commands without a card, and shows both
+
+### Covers
+UC-004, main flow; UC-003, alternative flow 3f
+
+### Proves
+BR-037
+
+### Scenario
+- Given `notes.txt` contains "red"
+- When the user switches to Auto, which the control then shows, and asks "Change red to blue in notes.txt, then run: echo hi > hi.txt"
+- Then `notes.txt` contains "blue" and `hi.txt` exists without any card, and the conversation shows the file change and a command block for the command
+
+## TS-077 An action that the safety check blocks does not run
+
+### Covers
+UC-003, alternative flow 3g
+
+### Proves
+BR-037, BR-038
+
+### Scenario
+- Given the approval mode is Auto and the safety check blocks `git push --force` with the reason "Force push", and gives no verdict on `npm publish`
+- When Claude wants to run `git push --force` and then `npm publish`
+- Then neither command runs, no card appears, the page shows both as blocked, the first with the reason "Force push", and Claude finishes its reply
+
+## TS-078 In Auto, a decision that is left to the user shows a card
+
+### Covers
+UC-003, alternative flow 3h
+
+### Proves
+BR-010, BR-038
+
+### Scenario
+- Given the approval mode is Auto and the safety check is not available
+- When Claude wants to run `npm install left-pad`
+- Then a card appears, and the command runs only after the user approves it
+
+## TS-079 An "always allow" rule for a command does not skip the safety check
+
+### Covers
+UC-003, alternative flow 3g
+
+### Proves
+BR-011
+
+### Scenario
+- Given the Claude settings contain an "always allow" rule for `git push --force`, the approval mode is Auto and the safety check blocks that command
+- When Claude wants to run `git push --force`
+- Then the command does not run and the page shows it as blocked
+
+## TS-080 Auto cannot be selected when it is not available
+
+### Covers
+UC-004, alternative flow 2a
+
+### Proves
+BR-014
+
+### Scenario
+- Given the current model does not support Auto and the approval mode is Accept edits
+- When the user opens the approval mode control and presses Auto
+- Then Auto is shown as unavailable with the reason that this model does not support it, and the mode is still Accept edits
+
+## TS-081 Switching to a model without Auto returns to Ask first
+
+### Covers
+UC-004, alternative flow 4b
+
+### Proves
+BR-039
+
+### Scenario
+- Given the approval mode is Auto
+- When the user switches to a model that does not support Auto
+- Then the mode is Ask first, the page says that this model does not support Auto, and Claude's next command shows a card
+
 ## Open questions
 
-- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-038, TS-040, TS-043 and TS-069) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050, TS-052 to TS-056, TS-058 to TS-061, TS-063 and TS-071 to TS-073) are checked by hand in a real browser, because the automated page tests do not scroll.
+- [x] Should every scenario run against the real Claude? Answer: no. Automated tests use a stand-in for Claude with fixed answers, so they are fast, repeatable and free. The scenarios that depend on the real Agent SDK (TS-002, TS-009, TS-026, TS-027, TS-032, TS-037, TS-038, TS-040, TS-043, TS-069, TS-076 and TS-079) are also checked once by hand against the real one before the feature is finished. The scrolling scenarios (TS-050, TS-052 to TS-056, TS-058 to TS-061, TS-063 and TS-071 to TS-073) are checked by hand in a real browser, because the automated page tests do not scroll.

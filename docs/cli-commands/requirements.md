@@ -28,8 +28,8 @@ As a user, I want Claude's request to run a command or change a file to appear a
 Rationale: replaces the automatic denial from the unshrimp feature (its C-003 and C-005). The card follows Draft 2 of the design.
 
 ### FR-006 Switch the approval mode
-As a user, I want a visible control to switch between Ask first, Accept edits and Plan, so that I choose the level of risk myself.
-Rationale: requested by the reviewer, with the safest setting as the default (see C-004). A mode that runs everything without asking is left out on purpose.
+As a user, I want a visible control to switch between Ask first, Accept edits, Plan and Auto, so that I choose the level of risk myself. In Auto, Claude works without asking, while a safety check judges its actions and blocks the risky ones.
+Rationale: requested by the reviewer, with the safest setting as the default (see C-004). A mode that runs everything without any check is left out on purpose. Auto is the CLI's own auto mode, so the check is Claude's and not something this app judges itself. It can misjudge an action, so it reduces the risk but does not remove it.
 
 ### FR-007 Claude remembers the session
 As a user, I want Claude to remember the earlier prompts, replies and actions in the open session, so that a follow-up such as "commit that" works.
@@ -129,10 +129,11 @@ Rationale: C-001 is not enough on its own. A website open in the user's browser 
 
 ### C-003 The app decides on approvals, not the host's Claude settings
 The app always sets the approval mode itself. Nothing in the Claude settings on the machine approves an action: not a default mode, not an "always allow" rule and not a hook. A setting or hook that blocks an action still counts.
+Auto is a partial exception. There the app makes sure that "always allow" rules for shell commands do not skip the safety check. Other "always allow" rules, and hooks in the settings files that approve an action, do count, as in the CLI, because the Agent SDK offers no way to ignore them in this mode.
 Rationale: PR #1 fixed a case where host settings approved a destructive action before the app could deny it. That fix is on master but not yet on `feature/react-client`, and must be there before this feature starts. Setting the mode does not switch off "always allow" rules, so those need their own handling. The settings cannot simply be ignored, because FR-012 needs them.
 
 ### C-004 Ask first is the default
-Every fresh or reopened session begins in Ask first, and so does every page load. In this mode Claude's commands and file changes wait for approval; only its built-in read-only actions, such as reading and searching files, run without asking. Every shell command asks, even a harmless one such as `ls`.
+Every fresh or reopened session begins in Ask first, and so does every page load. In this mode Claude's commands and file changes wait for approval; only its built-in read-only actions, such as reading and searching files, run without asking. Every shell command asks, even a harmless one such as `ls`. This also holds when the Claude settings make Auto the default mode for the CLI.
 Rationale: the reviewer asked for the safest setting as the default. A riskier mode must be a deliberate choice each time, so the mode is never remembered, unlike the model and effort (FR-017).
 
 ### C-005 An unanswered request never runs
@@ -164,13 +165,14 @@ Where these documents leave behavior open, the app does what the Claude CLI does
 Rationale: the app has to stand in for a CLI session, so the least surprising behavior is the familiar one.
 
 Deliberate differences from the CLI:
-- **Every shell command from Claude needs approval.** The CLI runs harmless commands such as `ls` without asking. The Agent SDK does not tell the app which commands those are, and judging that itself could let a harmful one through (C-004).
+- **Every shell command from Claude needs approval, except in Auto.** The CLI runs harmless commands such as `ls` without asking. The Agent SDK does not tell the app which commands those are, and judging that itself could let a harmful one through (C-004).
 - **An action that the Claude settings block can still show a card.** The CLI blocks it without asking. The app has to ask before Claude checks its hooks and rules, because a hook could otherwise approve the action while the card is open (C-003). The action never runs, even after approval, and the page then says it was blocked.
 - **Claude does not respond by itself when a typed command ends.** The CLI does by default. Here the output leaves the machine only with the next prompt (FR-008).
 - **Scrolling moves from message to message.** The CLI leaves scrolling to the terminal, which moves freely (FR-020).
 - **A suggested prompt is never sent with one key.** In the CLI, Enter in an empty input sends the suggestion at once. Here it only fills the input, because a prompt can make Claude act (FR-023).
 - **Text the user was typing is kept safe from a question.** The page sets it aside while the question is open and ignores keys that were still being typed when the question appeared (FR-022).
 - **Claude cannot leave its own commands running in the background.** In the CLI it can. Here a command of Claude runs until it ends or is stopped, so nothing keeps running unnoticed. Only the user can move a typed command to the background (FR-016).
+- **A session never starts in Auto.** The CLI can start in it by default. Here it always takes a deliberate choice (C-004).
 - **Accept edits asks for more files.** Files outside the project folder and files that can make programs run, such as those in `.git`, `.claude` and `.vscode`, still get a card (FR-006).
 
 Limits of this version:
@@ -188,6 +190,8 @@ Limits of this version:
 - **Ask first**: the default approval mode, described in C-004.
 - **Accept edits**: approval mode in which Claude's file changes run without asking, while its commands still ask.
 - **Plan**: approval mode in which Claude reads and proposes, but changes no files. If it wants to run a command, it still asks.
+- **Auto**: approval mode in which Claude's file changes and commands run without asking, unless the safety check blocks them or leaves the decision to the user.
+- **Safety check**: the check by Claude Code that judges actions in Auto. It looks for actions that are risky, go beyond what the user asked, or follow hostile text that Claude read. Its model calls can count toward the user's usage.
 - **Effort**: how much work Claude puts into an answer. Higher levels are slower and use more tokens.
 - **Queued input**: a prompt or typed command sent while something was running, whose turn has not come yet.
 - **Focused message**: the message the user has scrolled to. It has a slightly lighter background and an orange bar along its left edge.
@@ -200,7 +204,7 @@ Limits of this version:
 
 ## Open questions
 
-- [x] Which approval modes should the switch offer? Answer: Ask first, Accept edits and Plan. "Run everything" is left out (FR-006).
+- [x] Which approval modes should the switch offer? Answer: Ask first, Accept edits, Plan and Auto. "Run everything", without any check, is left out (FR-006).
 - [x] Should "always allow" rules in your own Claude settings count in Ask first? Answer: no, the card always appears (C-003).
 - [x] Should Claude remember earlier prompts? Answer: yes (FR-007), and earlier sessions can be browsed and continued from a start screen that also offers a fresh session (FR-009, FR-010).
 - [x] Should Claude see your typed commands and their output? Answer: yes, and the page shows that the output is shared (FR-008).
