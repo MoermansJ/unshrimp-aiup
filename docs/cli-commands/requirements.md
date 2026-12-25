@@ -1,6 +1,6 @@
 ---
 feature: cli-commands
-status: approved
+status: finished
 ---
 
 # Requirements: CLI commands — run shell commands from the page and continue earlier sessions
